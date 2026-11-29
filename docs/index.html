@@ -70,6 +70,10 @@ a{color:var(--pri);}
 .dot{display:inline-block;width:8px;height:8px;border-radius:999px;margin-right:5px;vertical-align:middle;}
 
 table{width:100%;border-collapse:collapse;font-size:12.5px;}
+.reading-order .ro-row{display:flex;gap:10px;align-items:baseline;padding:5px 0;border-top:1px solid var(--div);color:inherit;text-decoration:none}
+.reading-order .ro-row:first-of-type{border-top:none}
+.reading-order .ro-row .badge{flex:0 0 auto;min-width:96px;text-align:center}
+.reading-order .ro-text{font-size:12.5px;line-height:1.5}
 th{text-align:left;color:var(--faint);font-weight:600;font-size:10.5px;padding-bottom:8px;border-bottom:1px solid var(--div);}
 td{padding:8px 0;border-bottom:1px solid var(--off);}
 td.num{text-align:right;font-family:var(--mono);}
@@ -131,8 +135,9 @@ tr:last-child td{border-bottom:none;}
 <script src="opportunity-stories.js?v=20261031b" defer></script>
 <script src="opportunity.js?v=20261107a" defer></script>
 <script src="opportunity-lanes.js?v=20261126a" defer></script>
-<script src="portfolio.js?v=20261126a" defer></script>
-<script src="weekly-watch.js?v=20261126a" defer></script>
+<script src="portfolio.js?v=20261129a" defer></script>
+<script src="weekly-watch.js?v=20261129a" defer></script>
+<script src="reading-order.js?v=20261129a" defer></script>
 </head>
 <body>
 
@@ -155,6 +160,7 @@ tr:last-child td{border-bottom:none;}
     を参照してください。
   </div>
 
+  <div id="reading-order"></div>
   <nav class="watch-nav" aria-label="観測画面"><button type="button" data-view="climate" aria-pressed="true">地合いウォッチ</button><button type="button" data-view="opportunity" aria-pressed="false">機会ウォッチ</button><button type="button" data-view="portfolio" aria-pressed="false">ポートフォリオウォッチ</button><button type="button" data-view="weekly" aria-pressed="false">週間ウォッチ</button></nav>
   <nav class="op-actions research-links" aria-label="市場の調査リンク"><a class="op-btn" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPTを開く ↗</a><a class="op-btn" href="https://www.tradingview.com/symbols/SPX/" target="_blank" rel="noopener noreferrer">S&amp;P 500のチャート ↗</a></nav>
   <div id="opportunity-wrap" hidden>

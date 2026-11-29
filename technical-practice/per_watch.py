@@ -13,11 +13,14 @@ per_watch.py
   - price / price_date / per_now / per_now_mid / percentile_now
   - price_floor / price_mid / price_cap (今期EPS × 過去の倍率)
   - frame.per_now_lo / per_now_hi / bands (来年度の予想EPS × 過去の倍率)
+  - frame.priced_pct_mid / priced_pct_min (織り込み度。2026-11-29 追加)
+  - move (その日の値動きのうち、指数で説明できない「個別要因」の大きさ。2026-11-29 追加)
   - 先頭の asof (株価の日付)
 
 このスクリプトが触らないもの(人が確認して決めるもの):
   - eps_now(今期のEPSの幅)・frame の予想EPS・過去の確定年度のPER(series の確定行)
   - eps_asof(EPSの前提を最後に確認した日)
+  - map(織り込みの地図：決算サイクルの段階・割り引かれているもの・差が埋まる条件・壊れる条件・日程)
   これらは決算やコンセンサスの変化に合わせて Claude が更新する。EPSは必ずコア基準
   (評価益・一時益を除く)で入れる。ルールは docs/PORTFOLIO.md を参照。
 
@@ -153,7 +156,89 @@ def recompute(h: dict) -> dict:
             {"name": n, "mult": m, "lo": round(m * f_lo, 2), "hi": round(m * f_hi, 2)}
             for n, m in zip(BAND_NAMES, mults)
         ]
+        # 織り込み度：来年度の予想EPS(中央)に過去5年の中央の倍率・最低の倍率を掛けた株価に対して、
+        # 今の株価が何%か。100%を下回るほど、市場は予想EPSか倍率のどちらかを割り引いている。
+        f_mid = (f_lo + f_hi) / 2
+        f["priced_pct_mid"] = round(price / (dist["p50"] * f_mid) * 100)
+        f["priced_pct_min"] = round(price / (dist["min"] * f_mid) * 100)
     return h
+
+
+# ---------------------------------------------------------------- 値動きの分解(個別か地合いか)
+
+MOVE_WINDOW = 60          # 感応度(β)を測る日数
+MOVE_MIN_PCT = 1.5        # 個別要因がこの%を超え、かつ普段の個別の揺れ(標準偏差)も超えたら「個別」
+
+
+def attribution(closes: list[float], bench: list[float], window: int = MOVE_WINDOW) -> dict | None:
+    """最終日の騰落を「指数で説明できる分(β×指数の騰落)」と「個別要因」に分ける。
+
+    closes と bench は同じ日付に揃えた終値(古い順)。データが足りなければ None。
+    """
+    n = min(len(closes), len(bench))
+    if n < window + 2:
+        return None
+    c, b = closes[-(window + 2):], bench[-(window + 2):]
+    rs = [c[i] / c[i - 1] - 1 for i in range(1, len(c))]
+    rb = [b[i] / b[i - 1] - 1 for i in range(1, len(b))]
+    hist_s, hist_b = rs[:-1], rb[:-1]
+    mb = sum(hist_b) / len(hist_b)
+    ms = sum(hist_s) / len(hist_s)
+    var = sum((x - mb) ** 2 for x in hist_b)
+    if var <= 0:
+        return None
+    beta = sum((x - mb) * (y - ms) for x, y in zip(hist_b, hist_s)) / var
+    resid_hist = [y - beta * x for x, y in zip(hist_b, hist_s)]
+    mr = sum(resid_hist) / len(resid_hist)
+    sd = math.sqrt(sum((r - mr) ** 2 for r in resid_hist) / max(1, len(resid_hist) - 1))
+    ret, bret = rs[-1], rb[-1]
+    resid = ret - beta * bret
+    big = abs(resid) * 100 >= MOVE_MIN_PCT and abs(resid) >= sd
+    return {
+        "ret_pct": round(ret * 100, 2),
+        "bench_ret_pct": round(bret * 100, 2),
+        "beta": round(beta, 2),
+        "resid_pct": round(resid * 100, 2),
+        "resid_sd_pct": round(sd * 100, 2),
+        "judge": "個別" if big else "地合い",
+    }
+
+
+def fetch_moves(holdings: list[dict]) -> dict[str, dict]:
+    """bench を指定した銘柄について、最終日の値動きを分解する。失敗した銘柄は結果に含めない。"""
+    from yf_retry import download_with_retry
+
+    def closes(sym):
+        df = download_with_retry(sym, period="6mo", interval="1d", auto_adjust=True, progress=False)
+        if df is None or df.empty:
+            return None
+        if hasattr(df.columns, "nlevels") and df.columns.nlevels > 1:
+            df = df.droplevel(1, axis=1)
+        return df["Close"].dropna()
+
+    out: dict[str, dict] = {}
+    cache: dict[str, object] = {}
+    for h in holdings:
+        sym, bsym = h.get("yf"), h.get("bench")
+        if not sym or not bsym:
+            continue
+        try:
+            s = closes(sym)
+            if bsym not in cache:
+                cache[bsym] = closes(bsym)
+            b = cache[bsym]
+        except Exception as e:  # noqa: BLE001
+            print(f"[warn] {h['ticker']} の値動きの分解に失敗: {e}", file=sys.stderr)
+            continue
+        if s is None or b is None:
+            continue
+        joined = s.to_frame("s").join(b.to_frame("b"), how="inner")
+        res = attribution(joined["s"].tolist(), joined["b"].tolist())
+        if res:
+            res["date"] = joined.index[-1].date().isoformat()
+            res["bench"] = bsym
+            out[h["ticker"]] = res
+    return out
 
 
 def apply_bars(data: dict, bars_by_ticker: dict[str, list[tuple]], price_dates: dict[str, str] | None = None) -> dict:
@@ -226,6 +311,11 @@ def main(argv: list[str] | None = None) -> int:
         print("[warn] 1銘柄も取得できなかったため、per_watch.json は更新しない", file=sys.stderr)
         return 0
     apply_bars(data, bars, last_day)
+    try:
+        for t, mv in fetch_moves(data["holdings"]).items():
+            next(h for h in data["holdings"] if h["ticker"] == t)["move"] = mv
+    except Exception as e:  # noqa: BLE001  分解に失敗しても株価の更新は続ける
+        print(f"[warn] 値動きの分解をまとめて省略: {e}", file=sys.stderr)
     data["updated_at"] = datetime.utcnow().strftime("%Y-%m-%dT%H:%MZ")
 
     after = json.dumps({k: v for k, v in data.items() if k != "updated_at"}, ensure_ascii=False, sort_keys=True)

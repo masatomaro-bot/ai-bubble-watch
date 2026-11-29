@@ -1,4 +1,4 @@
-// ポートフォリオウォッチ (2026-10-31、2026-11-15 自動更新とコアEPSルールを追加)
+// ポートフォリオウォッチ (2026-10-31、2026-11-15 自動更新とコアEPSルールを追加、2026-11-29 織り込みの地図を追加)
 // 保有銘柄のPERが、過去5年の自分自身の範囲のどこにいるかを表示する。
 // データ: docs/data/per_watch.json (各週の終値 ÷ その週が属する会計年度の確定EPS)。
 //   株価に連動する部分は technical-practice/per_watch.py が毎営業日更新する。
@@ -145,10 +145,55 @@
     return `<div class="card pf-card" id="pff-${esc(h.ticker)}">
       <div class="pf-head">
         <div><div class="story-ticker">${esc(h.ticker)}</div><div class="sub">${esc(h.name)}・予想EPS ${esc(f.label)}</div></div>
-        <div class="pf-now"><span class="pf-big mono">${f1(f.per_now_lo)}${f.per_now_lo !== f.per_now_hi ? '〜' + f1(f.per_now_hi) : ''}</span><span class="sub">倍（予想PER）</span> <span class="badge muted">${esc(frameZone(h))}</span></div>
+        <div class="pf-now"><span class="pf-big mono">${f1(f.per_now_lo)}${f.per_now_lo !== f.per_now_hi ? '〜' + f1(f.per_now_hi) : ''}</span><span class="sub">倍（予想PER）</span> <span class="badge muted">${esc(frameZone(h))}</span>${f.priced_pct_mid != null ? ` <span class="badge muted">織り込み度 ${esc(f.priced_pct_mid)}%</span>` : ''}</div>
       </div>
       ${frameChart(h)}
       <div class="story-note">予想EPS ${esc(f.eps_lo)}${f.eps_lo !== f.eps_hi ? '〜' + esc(f.eps_hi) : ''} ${esc(h.currency)}（${esc(f.source)}）。${esc(f.note)}</div>
+    </div>`;
+  }
+
+  // 織り込みの地図 (2026-11-29 追加)。今の株価が何を織り込み、何が起きれば差が埋まり、何で壊れるか。
+  // 織り込み度・今日の動きは per_watch.py が毎営業日計算し、map(段階・条件・日程)は Claude が更新する。
+  const PHASES = '①決算日（サプライズ分だけ動く）→ ②ドリフト（遅いお金が後から入る）→ ③中間期（セクター・金利・需給で動く）→ ④次の決算前（小さな新情報で予想が作られる）→ ⑤次の決算日';
+  function moveText(m) {
+    if (!m) return '<span class="sub">-</span>';
+    const cls = m.judge === '個別' ? 'warn' : 'muted';
+    return `<span class="badge ${cls}">${esc(m.judge)}</span> <span class="mono">${m.ret_pct > 0 ? '+' : ''}${esc(m.ret_pct)}%</span>
+      <div class="sub">うち個別 ${m.resid_pct > 0 ? '+' : ''}${esc(m.resid_pct)}%（${esc(m.bench)} ${m.bench_ret_pct > 0 ? '+' : ''}${esc(m.bench_ret_pct)}% × β${esc(m.beta)}）・${esc(m.date)}</div>`;
+  }
+  function nextEvent(mp) {
+    const ev = (mp.events || [])[0];
+    return ev ? `${esc(ev.date)} ${esc(ev.label)}${ev.confirmed ? '' : '<span class="sub">（未確認）</span>'}` : '-';
+  }
+  function mapSection(hs) {
+    const mapped = hs.filter((h) => h.map);
+    if (!mapped.length) return '';
+    const rest = hs.filter((h) => !h.map).map((h) => esc(h.ticker));
+    const rows = mapped.map((h) => {
+      const f = h.frame || {}, mp = h.map;
+      return `<tr><td><a href="#pf-map-${esc(h.ticker)}" class="mono">${esc(h.ticker)}</a></td>
+        <td>${esc(mp.phase)}<div class="sub">${esc(mp.phase_note || '')}</div></td>
+        <td class="r mono">${f1(f.per_now_lo)}${f.per_now_lo !== f.per_now_hi ? '〜' + f1(f.per_now_hi) : ''}<div class="sub">${esc(f.label || '')}</div></td>
+        <td class="r mono">${esc(f.priced_pct_mid ?? '-')}%<div class="sub">最低倍率比 ${esc(f.priced_pct_min ?? '-')}%</div></td>
+        <td>${esc(mp.discount)}</td><td>${moveText(h.move)}</td><td>${nextEvent(mp)}</td></tr>`;
+    }).join('');
+    const details = mapped.map((h) => {
+      const mp = h.map;
+      const li = (xs) => (xs || []).map((x) => `<li>${esc(x)}</li>`).join('');
+      return `<details class="guide" id="pf-map-${esc(h.ticker)}"><summary><b class="mono">${esc(h.ticker)}</b>：差が埋まる条件と壊れる条件</summary><div class="guide-body">
+        <div><b>差が埋まる条件</b><ul class="pf-notes">${li(mp.close_if)}</ul></div>
+        <div><b>壊れる条件</b><ul class="pf-notes">${li(mp.break_if)}</ul></div>
+        ${mp.note ? `<div class="sub">${esc(mp.note)}</div>` : ''}
+        <div><b>日程</b><ul class="pf-notes">${(mp.events || []).map((e) => `<li><span class="mono">${esc(e.date)}</span> ${esc(e.label)}${e.confirmed ? '' : '（未確認）'}</li>`).join('')}</ul></div>
+        <div class="sub">地図の確認日：${esc(mp.as_of || '-')}</div>
+      </div></details>`;
+    }).join('');
+    return `<div class="card" id="pf-map"><div class="card-title">織り込みの地図：今の株価は何を織り込んでいるか</div>
+      <div class="sub">織り込み度＝今の株価 ÷（来年度の予想EPS × 過去5年の中央の倍率）。100%を下回るほど、市場は予想EPSか倍率のどちらかを割り引いている。「最低倍率比」は5年で最も低かった倍率で計算したもの。今日の動き＝その日の騰落のうち、指数×感応度(β)で説明できない分が大きければ「個別」、小さければ「地合い」。</div>
+      <div class="sub" style="margin-top:4px">決算サイクルの段階：${PHASES}</div>
+      <div class="op-table" style="margin-top:var(--s3)"><table class="pf-table"><thead><tr><th>銘柄</th><th>段階</th><th class="r">来年度PER</th><th class="r">織り込み度</th><th>割り引かれているもの</th><th>今日の動き</th><th>次の予定</th></tr></thead><tbody>${rows}</tbody></table></div>
+      ${details}
+      ${rest.length ? `<div class="sub" style="margin-top:var(--s3)">地図は未作成：${rest.join('・')}（織り込み度だけは一覧の下の枠カードに出ます）</div>` : ''}
     </div>`;
   }
 
@@ -194,6 +239,7 @@
         ${freshness(d)}
         <div class="sub">${d.eps_asof ? `EPSの前提 ${esc(d.eps_asof)} 確認・` : ''}${esc(d.source)}</div>
       </div>
+      ${mapSection(hs)}
       <div class="card"><div class="card-title">一覧：今のPERと過去の範囲</div>${table(hs)}
         <div class="sub" style="margin-top:var(--s3)">${esc(d.method)} 株価換算は直近期のEPSに過去の倍率を掛けたもの。</div></div>
       <div class="card"><div class="card-title">来年度の予想EPSで見た株価の枠</div>
