@@ -144,3 +144,14 @@ def test_revision_lamp_ignores_stale_values():
     ]
     lamp = wk.lamp_eps_revision(wk.revision_series(rows, "quarter"), wk.revision_series(rows, "year"))
     assert lamp["state"] == "unknown"
+
+
+def test_curve_build_reports_level_and_last_inversion():
+    idx = pd.date_range("2021-11-01", "2026-11-06", freq="B")
+    s = pd.Series(-0.5, index=idx)
+    s.iloc[-120:] = 0.3
+    c = wk.build_curve(fetch=lambda _: s)
+    assert c["latest"] == 0.3
+    assert c["last_inverted"] is not None and c["last_inverted"] < c["as_of"]
+    assert c["chg_4w"] == 0.0
+    assert wk.build_curve(fetch=lambda _: pd.Series(dtype=float)) is None

@@ -157,3 +157,32 @@ def test_fetch_bars_parses_yfinance_frames(monkeypatch):
     bars, last_day = pw.fetch_bars([{"ticker": "A", "yf": "A"}, {"ticker": "B", "yf": "BAD"}, {"ticker": "C"}])
     assert bars == {"A": [(date(2026, 11, 2), 10.0, 12.0, 9.0, 11.0)]}   # 終値が欠けた週と最初の足は入らない
     assert last_day == {"A": "2026-11-06"}
+
+
+def test_priced_pct_uses_mid_and_min_multiples():
+    h = pw.recompute(_holding())
+    f = h["frame"]
+    mid_eps = (12.0 + 13.0) / 2
+    assert f["priced_pct_mid"] == round(h["price"] / (h["p50"] * mid_eps) * 100)
+    lowest = f["bands"][0]["mult"]
+    assert f["priced_pct_min"] == round(h["price"] / (lowest * mid_eps) * 100)
+    assert f["priced_pct_min"] > f["priced_pct_mid"]
+
+
+def test_attribution_separates_market_and_own_moves():
+    import random
+    rnd = random.Random(1)
+    bench, stock = [100.0], [100.0]
+    for _ in range(70):
+        r = rnd.gauss(0, 0.01)
+        bench.append(bench[-1] * (1 + r))
+        stock.append(stock[-1] * (1 + 2 * r + rnd.gauss(0, 0.002)))
+    # 最終日：指数が+2%、銘柄は β(約2)どおり+4% → 地合い
+    b1, s1 = bench + [bench[-1] * 1.02], stock + [stock[-1] * 1.04]
+    m = pw.attribution(s1, b1)
+    assert m["judge"] == "地合い" and 1.8 < m["beta"] < 2.2 and abs(m["resid_pct"]) < 1.0
+    # 最終日：指数は横ばい、銘柄だけ-6% → 個別
+    b2, s2 = bench + [bench[-1]], stock + [stock[-1] * 0.94]
+    m2 = pw.attribution(s2, b2)
+    assert m2["judge"] == "個別" and m2["resid_pct"] < -5
+    assert pw.attribution(s2[:10], b2[:10]) is None

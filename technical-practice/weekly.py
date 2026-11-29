@@ -350,6 +350,39 @@ def build_hy_oas(fetch=None) -> dict | None:
     }
 
 
+def build_curve(fetch=None) -> dict | None:
+    """米10年債−2年債の利回り差(イールドカーブ)。2026-11-29 追加(旧・慈愛の観察台v4から引き継ぎ)。
+
+    マイナス＝逆イールド。逆イールドが解消してプラスに戻る(再スティープ化)局面は、
+    過去に景気後退の入口と重なることが多かったので、水準と4週前からの変化の両方を見る。
+    """
+    if fetch is None:
+        from macro import fetch_fred as fetch
+    s = fetch("T10Y2Y")
+    if s is None or s.empty:
+        _err("FRED:T10Y2Y", "取得できず")
+        return None
+    since = s.index.max() - pd.DateOffset(years=5)
+    s5 = s[s.index >= since]
+    wk = s5.resample("W-FRI").last().dropna()
+
+    def chg(weeks):
+        if len(wk) <= weeks:
+            return None
+        return round(float(wk.iloc[-1] - wk.iloc[-1 - weeks]), 2)
+
+    neg = s5[s5 < 0]
+    return {
+        **_series_points(wk),
+        "latest": round(float(s.iloc[-1]), 2),
+        "as_of": s.index[-1].strftime("%Y-%m-%d"),
+        "chg_4w": chg(4),
+        "chg_13w": chg(13),
+        "last_inverted": neg.index[-1].strftime("%Y-%m-%d") if not neg.empty else None,
+        "source": "FRED T10Y2Y(10-Year Treasury Constant Maturity Minus 2-Year)",
+    }
+
+
 def build_gdpnow(fetch=None) -> dict | None:
     if fetch is None:
         from macro import fetch_fred as fetch
@@ -611,6 +644,7 @@ def build(today: date | None = None, weeks_back: int | None = None) -> dict:
     q, y = revision_series(rows, "quarter"), revision_series(rows, "year")
 
     hy = build_hy_oas()
+    curve = build_curve()
     aaii = merge_manual_into_aaii(fetch_aaii(), manual)
     vix = build_vix()
     gdp = build_gdpnow()
@@ -630,6 +664,7 @@ def build(today: date | None = None, weeks_back: int | None = None) -> dict:
         "lamps": lamps,
         "factset": {"rows": rows[-80:], "eps_quarter": q, "eps_year": y},
         "hy_oas": hy,
+        "curve": curve,
         "aaii": aaii[-156:],
         "vix": vix,
         "gdpnow": gdp,

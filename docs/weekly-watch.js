@@ -148,6 +148,26 @@ function creditCard(d) {
     '出典：FRED BAMLH0A0HYM2(ICE BofA US High Yield Index Option-Adjusted Spread)。5年平均は計算値');
 }
 
+// 3b. イールドカーブ(10年−2年) 2026-11-29 追加
+function curveCard(d) {
+  const c = d.curve;
+  const draw = chart();
+  const head = c ? `<div class="macro-value">${signed(c.latest, 'pt')}</div>
+    <div class="sub">${esc(c.as_of)}時点 ／ 4週前比 ${signed(c.chg_4w, 'pt')} ／ 13週前比 ${signed(c.chg_13w, 'pt')} ／ 最後にマイナスだった日 ${esc(c.last_inverted || 'なし(5年間)')}</div>
+    <div class="macro-read">${c.latest < 0 ? '逆イールド＝短期金利の方が高い。市場は先の利下げ(景気減速)を見込んでいる' : c.chg_13w > 0.3 ? '順イールドに戻り、傾きが急になっている＝過去は景気後退の入口と重なることが多かった局面。信用(③)と合わせて見る' : '順イールドで落ち着いている'}</div>` : empty('イールドカーブ');
+  const body = draw && c ? draw(c, {
+    aria: '米10年債と2年債の利回り差', width: 900, height: 190, mainColor: 'var(--pri)',
+    refs: [{ value: 0, label: '0(これより下が逆イールド)', short: '0', color: 'var(--muted)' }],
+    fmt: (v) => `${r1(v)}pt`, dateFmt: ymd, note: '週次(金曜)', empty: '',
+  }) : '';
+  return card(3, 'イールドカーブ(米10年債−2年債の利回り差)', null, head, body,
+    guide('10年債の利回りから2年債の利回りを引いた差。マイナスを逆イールドと呼ぶ。',
+      '2年債は政策金利の見通し、10年債は景気と物価の長い見通しを映す。借りて設備投資するAIインフラ企業には、どちらの金利も効く。',
+      'マイナスが続く＝市場は利下げを見込む。マイナスからプラスに戻り、傾きが急になる局面(再スティープ化)は、過去は景気後退の入口と重なることが多かった。信用の上乗せ金利が同時に広がっていれば警戒を強める。',
+      ''),
+    '出典：FRED T10Y2Y(10-Year Treasury Constant Maturity Minus 2-Year Treasury Constant Maturity)');
+}
+
 // 4. 予想PER(強欲)
 function peCard(d) {
   const rows = ((d.factset || {}).rows || []).filter((r) => r.pe !== null && r.pe !== undefined);
@@ -242,7 +262,7 @@ function page(d) {
     <div class="card"><div class="card-title">週間ウォッチの読み方</div>
       <div class="sub">毎日の地合いウォッチとは別に、週1回しか更新されない「分母(利益予想)・信用・心理・景気・建玉」を重要度の高い順に並べています。各カードの「この指標の見方」に、何の数字か・なぜ見るか・どう読むかを書いています。上の4つの警戒ランプは「株安が景気悪化に変わり始めたか」を見るためのもので、①②④はデータから自動判定、③は日曜夕方の予定タスクがFactSetの本文から判定します。</div>
       <div class="sub" style="margin-top:6px">データ週：${esc(d.week || '-')}までの週 ／ 更新：${esc(window.WatchTime ? window.WatchTime.jstText(d.updated_at) : d.updated_at)}(土曜朝と日曜夜に自動更新)</div></div>
-    ${epsCard(d)}${guidanceCard(d)}${creditCard(d)}${peCard(d)}${sentimentCard(d)}${gdpCard(d)}${cftcCard(d)}
+    ${epsCard(d)}${guidanceCard(d)}${creditCard(d)}${curveCard(d)}${peCard(d)}${sentimentCard(d)}${gdpCard(d)}${cftcCard(d)}
     ${Object.keys(errs).length ? `<details class="guide"><summary>取得できなかったデータ(${Object.keys(errs).length}件)</summary><div class="guide-body">${Object.entries(errs).map(([k, v]) => `<div class="mono" style="font-size:11px">${esc(k)}：${esc(v)}</div>`).join('')}</div></details>` : ''}`;
 }
 
@@ -266,7 +286,7 @@ async function mount() {
   document.querySelectorAll('[data-goto-weekly]').forEach((a) => { a.onclick = (e) => { e.preventDefault(); location.hash = 'weekly'; }; });
 }
 
-const api = { lampStrip, page, epsCard, guidanceCard, creditCard, peCard, sentimentCard, gdpCard, cftcCard, LAMP_DEF };
+const api = { lampStrip, page, epsCard, guidanceCard, creditCard, curveCard, peCard, sentimentCard, gdpCard, cftcCard, LAMP_DEF };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else {
   root.WeeklyWatch = api;
