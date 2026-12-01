@@ -6,7 +6,13 @@ on:
     # 米国の月〜金の終値をそれぞれ翌朝(JST)に反映する。以前は UTC日〜木 で、
     # 金曜の終値が月曜朝まで出ず週末ずっと木曜のデータが表示されていた。
     # 祝日は考慮していないため、休場日は前営業日と同じデータが出力される。
-    - cron: "0 22 * * 1-5"
+    #
+    # 2026-12-01: GitHubの予約実行は毎時0分が混み、実際の開始が5〜8時間遅れていた
+    # (11/18〜11/27分はJST 11:52〜14:46に開始)。そのため:
+    #   ・本命は朝7:48のClaudeの予定タスク「今日の読み」が冒頭で workflow_dispatch を送る方式
+    #   ・この予約は0分を避けて22:17にずらし、dispatchが届かなかった日の保険として残す
+    #   ・予約実行のときは、直近12時間以内にすでに更新済みなら guard ジョブで本体をスキップする
+    - cron: "17 22 * * 1-5"
   workflow_dispatch:
     inputs:
       breadth_universe:
@@ -23,8 +29,41 @@ permissions:
   contents: write  # 日次結果のJSON履歴(docs/data/history/)をリポジトリにコミットするために必要
   issues: write    # 地合い変化の通知Issueを自動作成するために必要
 
+concurrency:
+  group: technical-practice-daily
+  cancel-in-progress: false
+
 jobs:
+  # 予約実行のときだけ、朝のdispatchですでに更新済みかを確かめる。
+  # docs/data/history/latest.json の generated_at が12時間以内なら本体をスキップする。
+  guard:
+    runs-on: ubuntu-latest
+    outputs:
+      skip: ${{ steps.check.outputs.skip }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: docs/data/history/latest.json
+          sparse-checkout-cone-mode: false
+      - id: check
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ]; then
+            echo "skip=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, datetime as dt
+          try:
+              g = json.load(open("docs/data/history/latest.json"))["generated_at"]
+              t = dt.datetime.fromisoformat(g.replace("Z", "+00:00"))
+              age_h = (dt.datetime.now(dt.timezone.utc) - t).total_seconds() / 3600
+              print("skip=" + ("true" if age_h < 12 else "false"))
+          except Exception:
+              print("skip=false")
+          PY
+
   run:
+    needs: guard
+    if: needs.guard.outputs.skip != 'true'
     runs-on: ubuntu-latest
     # このリポジトリ内では technical-practice/ サブフォルダにスクリプトを
     # 置く想定(既存の慈愛の観察台のコードと混ざらないようにするため)。
