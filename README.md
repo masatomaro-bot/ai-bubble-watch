@@ -20,6 +20,10 @@
   `technical-practice/per_watch.py` が毎営業日更新する。EPSはコア基準で揃える。
   仕様とルールは [docs/PORTFOLIO.md](docs/PORTFOLIO.md) を参照。
 
+- `docs/data/concern_ledger.json` と `docs/data/divergence.json` — 「懸念台帳と逆行日」(週間ウォッチのタブの最上部)。
+  台帳はClaudeが週末に更新し、逆行日は `technical-practice/divergence_watch.py` が毎営業日更新する。
+  仕様は [docs/LEDGER.md](docs/LEDGER.md) を参照。
+
 ### 地合いの企業一覧から調査・監視へ
 
 Market Leaders と O’Neil/Minervini 一覧は、正式社名・日本語の事業説明、企業ごとの ChatGPT 調査リンク、既存の機会ウォッチへの監視追加を表示します。価格条件や数値は折りたたみ内に置き、業績・堀が確認済みであるとは表示しません。

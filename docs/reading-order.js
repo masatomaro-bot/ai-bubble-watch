@@ -5,6 +5,7 @@
 //   信用・金利  : data/weekly.json(ハイイールドの上乗せ金利・イールドカーブ)＋latest.json(HYG/IEF)
 //   セクター    : latest.json(半導体SOXXの1か月・RRGの位置)
 //   保有銘柄    : data/per_watch.json(織り込みの地図の段階・織り込み度・今日の動き)
+//   懸念台帳    : data/concern_ledger.json＋data/divergence.json(確定寸前の懸念・静かな売り。2026-12-05 追加)
 (function (root) {
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const sg = (v, u = '') => (v == null || !isFinite(v) ? '-' : `${v > 0 ? '+' : ''}${v}${u}`);
@@ -61,11 +62,23 @@
     return { n: '④', name: '保有銘柄', cls: own.length ? 'warn' : 'muted', href: '#portfolio', text };
   }
 
+  function ledgerRow(lg, dv) {
+    const items = (lg && lg.items) || [];
+    if (!items.length) return null;
+    const v = (dv && dv.items) || {};
+    const near = items.filter((it) => (it.concerns || []).some((c) => c.reaction === '確定寸前')).map((it) => it.ticker);
+    const quiet = items.filter((it) => v[it.ticker] && v[it.ticker].judge === '静かな売り').map((it) => it.ticker);
+    const firm = items.filter((it) => it.status === '候補' && v[it.ticker] && v[it.ticker].judge === '底堅い').map((it) => it.ticker);
+    const cls = near.length || quiet.length ? 'err' : 'muted';
+    const text = `確定寸前 ${near.length ? esc(near.join('・')) : 'なし'} ／ 静かな売り ${quiet.length ? esc(quiet.join('・')) : 'なし'} ／ 底堅い候補 ${firm.length ? esc(firm.join('・')) : 'なし'}`;
+    return { n: '⑤', name: '懸念台帳', cls, href: '#weekly', text };
+  }
+
   function render(rows) {
     const ok = rows.filter(Boolean);
     if (!ok.length) return '';
     return `<div class="card reading-order" aria-label="今日の読み順">
-      <div class="card-title" style="margin-bottom:6px">今日の読み順：地合い → 信用・金利 → セクター → 保有銘柄</div>
+      <div class="card-title" style="margin-bottom:6px">今日の読み順：地合い → 信用・金利 → セクター → 保有銘柄 → 懸念台帳</div>
       ${ok.map((r) => `<a class="ro-row" href="${r.href}"><span class="badge ${r.cls}">${r.n} ${esc(r.name)}</span><span class="ro-text">${r.text}</span></a>`).join('')}
       <div class="sub" style="margin-top:4px">上から順に、外側（相場全体）から内側（自分の銘柄）へ読む。行を押すと該当の画面へ移る。</div>
     </div>`;
@@ -78,11 +91,11 @@
   async function mount() {
     const el = document.getElementById('reading-order');
     if (!el) return;
-    const [l, w, p] = await Promise.all([getJSON('data/history/latest.json'), getJSON('data/weekly.json'), getJSON('data/per_watch.json')]);
-    el.innerHTML = render([climateRow(l), creditRow(w, l), sectorRow(l), holdingsRow(p)]);
+    const [l, w, p, lg, dv] = await Promise.all([getJSON('data/history/latest.json'), getJSON('data/weekly.json'), getJSON('data/per_watch.json'), getJSON('data/concern_ledger.json'), getJSON('data/divergence.json')]);
+    el.innerHTML = render([climateRow(l), creditRow(w, l), sectorRow(l), holdingsRow(p), ledgerRow(lg, dv)]);
   }
 
-  const api = { climateRow, creditRow, sectorRow, holdingsRow, render };
+  const api = { climateRow, creditRow, sectorRow, holdingsRow, ledgerRow, render };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else { root.ReadingOrder = api; root.addEventListener('DOMContentLoaded', mount); }
 })(typeof window !== 'undefined' ? window : globalThis);
