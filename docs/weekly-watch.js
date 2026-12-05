@@ -208,7 +208,10 @@ function sentimentCard(d) {
     aria: 'AAII 強気−弱気', width: 900, height: 190, mainColor: 'var(--pri)',
     refs: [{ value: 0, label: '0(強気と弱気が同じ)', short: '0', color: 'var(--faint)' }],
     fmt: (v) => `${r1(v)}pt`, dateFmt: ymd, note: '個人投資家の強気%−弱気%(週次)', empty: '',
-  }) : '<div class="sub">AAIIは週ごとの記録がたまると線になります。</div>';
+  }) : (a.length ? `<table class="wk-mini" style="font-size:12px;margin-top:var(--s2);border-collapse:collapse">
+      <tr><th style="text-align:left;padding:2px 10px 2px 0">週</th><th style="padding:2px 8px">強気</th><th style="padding:2px 8px">中立</th><th style="padding:2px 8px">弱気</th><th style="padding:2px 8px">強気−弱気</th></tr>
+      ${a.map((x) => `<tr><td class="mono" style="padding:2px 10px 2px 0">${esc(x.date)}</td><td style="text-align:right;padding:2px 8px">${esc(x.bull ?? '-')}%</td><td style="text-align:right;padding:2px 8px">${esc(x.neutral ?? '-')}%</td><td style="text-align:right;padding:2px 8px">${esc(x.bear ?? '-')}%</td><td style="text-align:right;padding:2px 8px">${signed(x.bull !== null && x.bear !== null ? r1(x.bull - x.bear) : null, 'pt')}</td></tr>`).join('')}
+    </table><div class="sub">記録が5週たまると線のチャートに切り替わります(現在${a.length}週)。</div>` : '');
   const vixBody = draw && v ? draw(v, { aria: 'VIX', width: 900, height: 150, mainColor: 'var(--warn)', fmt: (x) => `${r1(x)}`, dateFmt: ymd, note: 'VIX(週次・金曜)', empty: '' }) : '';
   return card(5, '投資家心理(個人の強気・弱気／VIX)', null, head, body + vixBody,
     guide('AAII＝米国の個人投資家に毎週「今後6か月、株は上がると思うか」を聞いた結果。VIX＝S&P500オプションから計算する「恐怖指数」。',
@@ -245,7 +248,7 @@ function cftcCard(d) {
       <div class="macro-value">${x.latest_net.toLocaleString()}枚</div>
       <div class="sub">${esc(x.as_of)}時点 ／ 前週比 ${signed(x.chg_1w, '枚')} ／ 買い ${x.latest_long.toLocaleString()} ・売り ${x.latest_short.toLocaleString()}</div>
       ${draw ? draw({ dates: x.dates, values: x.net }, { aria: `${x.label}の投機筋ネット`, width: 420, height: 170, mainColor: color,
-        refs: [{ value: 0, label: '0', short: '0', color: 'var(--faint)' }], fmt: (v) => `${Math.round(v / 1000)}k`, dateFmt: ymd, note: '大口投機筋の買い越し(週次)', empty: '' }) : ''}</div>`;
+        refs: [{ value: 0, label: '0(買い越しと売り越しの境目)', short: '0', color: 'var(--faint)' }], fmt: (v) => `${Math.round(v / 1000)}k`, dateFmt: ymd, note: '大口投機筋の買い越し(週次)', empty: '' }) : ''}</div>`;
   };
   return card(7, '建玉(金・原油の大口投機筋)', null, `<div class="macro-grid" style="grid-template-columns:repeat(2,1fr)">${one(c.gold, 'var(--gold)')}${one(c.crude, 'var(--err)')}</div>`, '',
     guide('先物市場で、ヘッジファンドなどの大口投機筋(非商業)が、買いと売りのどちらにどれだけ賭けているか(買い−売り＝ネット)。',
@@ -263,7 +266,38 @@ function page(d) {
       <div class="sub">毎日の地合いウォッチとは別に、週1回しか更新されない「分母(利益予想)・信用・心理・景気・建玉」を重要度の高い順に並べています。各カードの「この指標の見方」に、何の数字か・なぜ見るか・どう読むかを書いています。上の4つの警戒ランプは「株安が景気悪化に変わり始めたか」を見るためのもので、①②④はデータから自動判定、③は日曜夕方の予定タスクがFactSetの本文から判定します。</div>
       <div class="sub" style="margin-top:6px">データ週：${esc(d.week || '-')}までの週 ／ 更新：${esc(window.WatchTime ? window.WatchTime.jstText(d.updated_at) : d.updated_at)}(土曜朝と日曜夜に自動更新)</div></div>
     ${epsCard(d)}${guidanceCard(d)}${creditCard(d)}${curveCard(d)}${peCard(d)}${sentimentCard(d)}${gdpCard(d)}${cftcCard(d)}
-    ${Object.keys(errs).length ? `<details class="guide"><summary>取得できなかったデータ(${Object.keys(errs).length}件)</summary><div class="guide-body">${Object.entries(errs).map(([k, v]) => `<div class="mono" style="font-size:11px">${esc(k)}：${esc(v)}</div>`).join('')}</div></details>` : ''}`;
+    ${errorBox(d, errs)}`;
+}
+
+// 取得エラーを「想定どおり(代わりのデータで表示できている)」と「本当の失敗(表示が欠けている・古い)」に分ける。
+const DAY = 86400000;
+const daysBetween = (a, b) => Math.abs(new Date(a) - new Date(b)) / DAY;
+function classifyError(d, key, msg) {
+  if (key === 'AAII') {
+    const a = d.aaii || [];
+    const last = a[a.length - 1];
+    if (last && d.week && daysBetween(last.date, d.week) <= 10) {
+      return { ok: true, text: `自動取得はAAIIのサイトに毎回拒否される(${msg})。日曜の予定タスクの手入力で補っていて、${last.date}の週まで表示できている` };
+    }
+    return { ok: false, text: `${msg}。手入力の分も${last ? `${last.date}の週で止まっている` : 'まだない'}(日曜の予定タスクが動いているか確認)` };
+  }
+  if (key.startsWith('FactSet')) {
+    const rows = (d.factset && d.factset.rows) || [];
+    const last = rows[rows.length - 1];
+    if (last && d.week && daysBetween(last.week, d.week) <= 8) {
+      return { ok: true, text: `${d.week}の週の号は出ていない(祝日の週など)。直前の${last.week}号の数値を表示している。2週続けて見つからない場合はURLの形が変わった可能性があるので「本当の失敗」に移る` };
+    }
+    return { ok: false, text: `${msg}。最後に読めた号は${last ? last.week : 'なし'}で、2週以上止まっている` };
+  }
+  return { ok: false, text: msg };
+}
+function errorBox(d, errs) {
+  const items = Object.entries(errs).map(([k, v]) => ({ key: k, ...classifyError(d, k, v) }));
+  if (!items.length) return '';
+  const bad = items.filter((x) => !x.ok), fine = items.filter((x) => x.ok);
+  const row = (x) => `<div style="font-size:12px;margin-top:4px"><b>${esc(x.key)}</b>：${esc(x.text)}</div>`;
+  return `${bad.length ? `<details class="guide" open style="border-color:var(--err)"><summary style="color:var(--err)">本当の取得失敗(${bad.length}件)：表示が欠けているか古くなっている</summary><div class="guide-body">${bad.map(row).join('')}</div></details>` : ''}
+    ${fine.length ? `<details class="guide"><summary>想定どおりの取得エラー(${fine.length}件)：代わりのデータで表示できている</summary><div class="guide-body">${fine.map(row).join('')}</div></details>` : ''}`;
 }
 
 let cache;
@@ -286,7 +320,7 @@ async function mount() {
   document.querySelectorAll('[data-goto-weekly]').forEach((a) => { a.onclick = (e) => { e.preventDefault(); location.hash = 'weekly'; }; });
 }
 
-const api = { lampStrip, page, epsCard, guidanceCard, creditCard, curveCard, peCard, sentimentCard, gdpCard, cftcCard, LAMP_DEF };
+const api = { lampStrip, page, classifyError, epsCard, guidanceCard, creditCard, curveCard, peCard, sentimentCard, gdpCard, cftcCard, LAMP_DEF };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else {
   root.WeeklyWatch = api;
