@@ -6,21 +6,15 @@
  },
  "items": {
   "NVDA": {
-   "date": "2026-12-04",
+   "date": "2026-12-07",
    "inverse_days": 1,
    "firm_days": 0,
-   "rel10_pct": -4.7,
-   "judge": "注意",
+   "rel10_pct": -2.3,
+   "judge": "平常",
    "inverse_dates": [
     "2026-12-03"
    ],
    "days": [
-    {
-     "ret_pct": 2.78,
-     "bench_ret_pct": 3.51,
-     "flag": "",
-     "date": "2026-11-06"
-    },
     {
      "ret_pct": -4.27,
      "bench_ret_pct": 7.49,
@@ -118,7 +112,7 @@
      "date": "2026-12-01"
     },
     {
-     "ret_pct": -3.16,
+     "ret_pct": -3.0,
      "bench_ret_pct": -2.55,
      "flag": "",
      "date": "2026-12-02"
@@ -134,15 +128,21 @@
      "bench_ret_pct": -6.59,
      "flag": "",
      "date": "2026-12-04"
+    },
+    {
+     "ret_pct": -5.72,
+     "bench_ret_pct": -4.17,
+     "flag": "",
+     "date": "2026-12-07"
     }
    ],
    "bench": "SOXX"
   },
   "MSFT": {
-   "date": "2026-12-04",
+   "date": "2026-12-07",
    "inverse_days": 3,
-   "firm_days": 2,
-   "rel10_pct": -11.0,
+   "firm_days": 3,
+   "rel10_pct": -10.6,
    "judge": "静かな売り",
    "inverse_dates": [
     "2026-11-30",
@@ -150,12 +150,6 @@
     "2026-12-03"
    ],
    "days": [
-    {
-     "ret_pct": -0.99,
-     "bench_ret_pct": 1.4,
-     "flag": "逆行",
-     "date": "2026-11-06"
-    },
     {
      "ret_pct": 2.75,
      "bench_ret_pct": 3.54,
@@ -205,7 +199,7 @@
      "date": "2026-11-18"
     },
     {
-     "ret_pct": -1.97,
+     "ret_pct": -1.78,
      "bench_ret_pct": -2.19,
      "flag": "",
      "date": "2026-11-19"
@@ -269,24 +263,24 @@
      "bench_ret_pct": -2.64,
      "flag": "",
      "date": "2026-12-04"
+    },
+    {
+     "ret_pct": 1.9,
+     "bench_ret_pct": -1.57,
+     "flag": "底堅い",
+     "date": "2026-12-07"
     }
    ],
    "bench": "QQQ"
   },
   "GOOGL": {
-   "date": "2026-12-04",
+   "date": "2026-12-07",
    "inverse_days": 0,
-   "firm_days": 0,
-   "rel10_pct": 3.2,
+   "firm_days": 1,
+   "rel10_pct": 2.5,
    "judge": "平常",
    "inverse_dates": [],
    "days": [
-    {
-     "ret_pct": 0.78,
-     "bench_ret_pct": 1.4,
-     "flag": "",
-     "date": "2026-11-06"
-    },
     {
      "ret_pct": 1.18,
      "bench_ret_pct": 3.54,
@@ -400,27 +394,27 @@
      "bench_ret_pct": -2.64,
      "flag": "",
      "date": "2026-12-04"
+    },
+    {
+     "ret_pct": 0.83,
+     "bench_ret_pct": -1.57,
+     "flag": "底堅い",
+     "date": "2026-12-07"
     }
    ],
    "bench": "QQQ"
   },
   "NFLX": {
-   "date": "2026-12-04",
+   "date": "2026-12-07",
    "inverse_days": 2,
-   "firm_days": 2,
-   "rel10_pct": -2.2,
+   "firm_days": 3,
+   "rel10_pct": -1.8,
    "judge": "平常",
    "inverse_dates": [
     "2026-12-01",
     "2026-12-03"
    ],
    "days": [
-    {
-     "ret_pct": -3.28,
-     "bench_ret_pct": 1.4,
-     "flag": "逆行",
-     "date": "2026-11-06"
-    },
     {
      "ret_pct": 0.85,
      "bench_ret_pct": 3.54,
@@ -534,27 +528,27 @@
      "bench_ret_pct": -2.64,
      "flag": "",
      "date": "2026-12-04"
+    },
+    {
+     "ret_pct": 1.72,
+     "bench_ret_pct": -1.57,
+     "flag": "底堅い",
+     "date": "2026-12-07"
     }
    ],
    "bench": "QQQ"
   },
   "UBER": {
-   "date": "2026-12-04",
+   "date": "2026-12-07",
    "inverse_days": 2,
    "firm_days": 3,
-   "rel10_pct": -3.2,
+   "rel10_pct": -3.8,
    "judge": "注意",
    "inverse_dates": [
     "2026-11-30",
     "2026-12-03"
    ],
    "days": [
-    {
-     "ret_pct": -0.28,
-     "bench_ret_pct": 0.31,
-     "flag": "逆行",
-     "date": "2026-11-06"
-    },
     {
      "ret_pct": 3.76,
      "bench_ret_pct": 2.37,
@@ -610,13 +604,13 @@
      "date": "2026-11-19"
     },
     {
-     "ret_pct": -3.24,
+     "ret_pct": -3.25,
      "bench_ret_pct": -3.64,
      "flag": "",
      "date": "2026-11-20"
     },
     {
-     "ret_pct": 0.94,
+     "ret_pct": 0.95,
      "bench_ret_pct": 4.71,
      "flag": "",
      "date": "2026-11-23"
@@ -668,15 +662,21 @@
      "bench_ret_pct": -1.5,
      "flag": "",
      "date": "2026-12-04"
+    },
+    {
+     "ret_pct": -1.08,
+     "bench_ret_pct": -0.95,
+     "flag": "",
+     "date": "2026-12-07"
     }
    ],
    "bench": "SPY"
   },
   "MA": {
-   "date": "2026-12-04",
+   "date": "2026-12-07",
    "inverse_days": 3,
-   "firm_days": 4,
-   "rel10_pct": 4.8,
+   "firm_days": 5,
+   "rel10_pct": 3.1,
    "judge": "底堅い",
    "inverse_dates": [
     "2026-11-30",
@@ -684,12 +684,6 @@
     "2026-12-03"
    ],
    "days": [
-    {
-     "ret_pct": -0.49,
-     "bench_ret_pct": 0.31,
-     "flag": "逆行",
-     "date": "2026-11-06"
-    },
     {
      "ret_pct": 0.48,
      "bench_ret_pct": 2.37,
@@ -745,13 +739,13 @@
      "date": "2026-11-19"
     },
     {
-     "ret_pct": -0.06,
+     "ret_pct": -0.15,
      "bench_ret_pct": -3.64,
      "flag": "",
      "date": "2026-11-20"
     },
     {
-     "ret_pct": 1.49,
+     "ret_pct": 1.58,
      "bench_ret_pct": 4.71,
      "flag": "",
      "date": "2026-11-23"
@@ -803,28 +797,28 @@
      "bench_ret_pct": -1.5,
      "flag": "底堅い",
      "date": "2026-12-04"
+    },
+    {
+     "ret_pct": 0.97,
+     "bench_ret_pct": -0.95,
+     "flag": "底堅い",
+     "date": "2026-12-07"
     }
    ],
    "bench": "SPY"
   },
   "ALC": {
-   "date": "2026-12-04",
+   "date": "2026-12-07",
    "inverse_days": 3,
    "firm_days": 4,
-   "rel10_pct": 1.8,
-   "judge": "底堅い",
+   "rel10_pct": -1.8,
+   "judge": "注意",
    "inverse_dates": [
     "2026-11-30",
     "2026-12-01",
     "2026-12-03"
    ],
    "days": [
-    {
-     "ret_pct": -2.1,
-     "bench_ret_pct": 0.31,
-     "flag": "逆行",
-     "date": "2026-11-06"
-    },
     {
      "ret_pct": 0.27,
      "bench_ret_pct": 2.37,
@@ -938,13 +932,18 @@
      "bench_ret_pct": -1.5,
      "flag": "底堅い",
      "date": "2026-12-04"
+    },
+    {
+     "ret_pct": -1.17,
+     "bench_ret_pct": -0.95,
+     "flag": "",
+     "date": "2026-12-07"
     }
    ],
    "bench": "SPY"
   }
  },
  "errors": {},
- "asof": "2026-12-04",
- "updated_at": "2026-12-05T03:51Z",
- "source_note": "初回はTradingViewの日足から作成（2026-12-05）。以後は毎営業日 yfinance で更新"
+ "asof": "2026-12-07",
+ "updated_at": "2026-12-07T22:54Z"
 }
