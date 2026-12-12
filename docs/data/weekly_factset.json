@@ -1353,5 +1353,30 @@
    "CY2026": 34.4,
    "CY2027": 16.5
   }
+ },
+ "2026-12-11": {
+  "beat_pct": null,
+  "guidance_negative": 53,
+  "guidance_positive": 57,
+  "guidance_quarter": "Q4 2026",
+  "issue_date": "2026-12-11",
+  "missing": [],
+  "parser": 2,
+  "pe": 16.6,
+  "pe_avg10": 19.1,
+  "pe_avg5": 19.7,
+  "quarters": {
+   "Q1 2027": 20.5,
+   "Q2 2027": 4.0,
+   "Q3 2027": 19.8,
+   "Q4 2026": 29.4,
+   "Q4 2027": 21.3
+  },
+  "url": "https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_121126.pdf",
+  "week": "2026-12-11",
+  "years": {
+   "CY2026": 8.6,
+   "CY2027": 16.3
+  }
  }
 }
