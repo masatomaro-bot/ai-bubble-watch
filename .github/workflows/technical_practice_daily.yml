@@ -119,6 +119,15 @@ jobs:
         continue-on-error: true
         run: python divergence_watch.py
 
+      # 地合い回復ラダー1段目「外側のストレス」の数値版(docs/data/stress_ladder.json)。2026-12-13 追加。
+      # 信用・恐怖・資金の流れ・金利・AI投資の資金調達の指標に悪化線/回復線を引く。失敗しても他を止めない。
+      - name: Update stress ladder (1段目の数値)
+        if: always()
+        continue-on-error: true
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+        run: python stress_ladder.py
+
       # 「gitをDBにする」方式: market_climate.pyがdocs/data/history/に書き出した
       # 日次JSONをコミット・プッシュする。GitHub Pagesダッシュボード(docs/index.html)
       # はこのJSONを読む。前のステップが途中で失敗していても、market_climate.py
@@ -132,6 +141,7 @@ jobs:
           git add docs/data/history docs/data/ffty_latest.json 2>/dev/null || git add docs/data/history
           git add docs/data/per_watch.json 2>/dev/null || true
           git add docs/data/divergence.json 2>/dev/null || true
+          git add docs/data/stress_ladder.json 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "[info] 履歴JSONに変更なし、コミットをスキップ"
           else

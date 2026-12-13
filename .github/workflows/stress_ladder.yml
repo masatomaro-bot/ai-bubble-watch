@@ -1,0 +1,41 @@
+name: Stress Ladder (1段目の数値だけを今すぐ更新)
+
+# 日次の地合いジョブ(technical_practice_daily.yml)でも毎朝更新される。
+# これは「今すぐ1段目だけ更新したい」ときの手動実行用(数分で終わる)。
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: technical-practice-daily
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: technical-practice
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: Build stress ladder
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+        run: python stress_ladder.py
+      - name: Commit
+        working-directory: ${{ github.workspace }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs/data/stress_ladder.json
+          if git diff --cached --quiet; then echo "[info] 変更なし"; exit 0; fi
+          git commit -m "1段目(外側のストレス)の数値を更新 ($(date -u +%Y-%m-%d))"
+          git pull --rebase origin main
+          git push
