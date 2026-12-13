@@ -78,3 +78,14 @@ def test_flag_deactivation_does_not_trigger_alone():
 
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-v"]))
+
+
+def test_stress_lines_in_notification():
+    import notify_changes as nc
+    stress = {"items": {"hy_oas": {"label": "ハイイールド債スプレッド", "dist_to_bad": 1, "change_10d": -1}, "hyg": {"label": "HYG"}},
+              "changes": {"new_break": ["hyg"], "new_near": ["hy_oas"], "cleared": [], "watch_changed": True},
+              "summary": {"watch": "毎朝"}}
+    title, body = nc.build_notification({"date": "2026-12-11", "overall_trend_state": "x", "warning_flags": []},
+                                        {"overall_trend_state": "x", "warning_flags": []}, stress)
+    assert "悪化線割れ: HYG" in body and "接近: ハイイールド債スプレッド" in body and "毎朝 に切り替え" in body
+    assert nc.build_notification({"date": "d", "warning_flags": []}, {"warning_flags": []}, None) is None

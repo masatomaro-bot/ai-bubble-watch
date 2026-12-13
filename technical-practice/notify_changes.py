@@ -33,7 +33,7 @@ GITHUB_API_URL = "https://api.github.com"
 DASHBOARD_URL = "https://masatomaro-bot.github.io/ai-bubble-watch/"
 
 
-def build_notification(latest: dict, prev: dict | None) -> tuple[str, str] | None:
+def build_notification(latest: dict, prev: dict | None, stress: dict | None = None) -> tuple[str, str] | None:
     """通知すべき変化があれば (title, body) を返す。なければNone。"""
     lines = []
 
@@ -49,6 +49,8 @@ def build_notification(latest: dict, prev: dict | None) -> tuple[str, str] | Non
         if f.get("active") and not was_active:
             lines.append(f"- 新たに点灯: {f.get('label')}({f.get('detail', '')})")
 
+    lines += build_stress_lines(stress)
+
     if not lines:
         return None
 
@@ -60,6 +62,39 @@ def build_notification(latest: dict, prev: dict | None) -> tuple[str, str] | Non
         "投資判断の根拠にはしないでください。"
     )
     return title, body
+
+
+STRESS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs", "data", "stress_ladder.json")
+
+
+def build_stress_lines(stress: dict | None) -> list[str]:
+    """1段目(外側のストレス)の変化：新たな割れ・新たな接近・解除・見る頻度の切り替え。(2026-12-13 追加)"""
+    if not stress:
+        return []
+    ch = stress.get("changes") or {}
+    items = stress.get("items") or {}
+    name = lambda k: (items.get(k) or {}).get("label", k)  # noqa: E731
+    lines = []
+    for k in ch.get("new_break", []):
+        lines.append(f"- 1段目 悪化線割れ: {name(k)}")
+    for k in ch.get("new_near", []):
+        it = items.get(k) or {}
+        lines.append(f"- 1段目 悪化線に接近: {name(k)}(悪化線まで {it.get('dist_to_bad')}、10日の変化 {it.get('change_10d')})")
+    for k in ch.get("cleared", []):
+        lines.append(f"- 1段目 割れ・接近が解消: {name(k)}")
+    if ch.get("watch_changed"):
+        lines.append(f"- 1段目の見る頻度: {(stress.get('summary') or {}).get('watch')} に切り替え")
+    return lines
+
+
+def issue_exists(repo: str, token: str, title: str) -> bool:
+    url = f"{GITHUB_API_URL}/repos/{repo}/issues?state=all&per_page=30"
+    req = urllib.request.Request(url, headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json", "User-Agent": "ai-bubble-watch-bot"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            return any(i.get("title") == title for i in json.loads(resp.read()))
+    except Exception:  # noqa: BLE001
+        return False
 
 
 def create_issue(repo: str, token: str, title: str, body: str) -> None:
@@ -89,7 +124,13 @@ def main() -> None:
     latest = history_store.load_snapshot(dates[-1])
     prev = history_store.load_snapshot(dates[-2]) if len(dates) >= 2 else None
 
-    notification = build_notification(latest, prev)
+    stress = None
+    try:
+        with open(STRESS_PATH, encoding="utf-8") as f:
+            stress = json.load(f)
+    except Exception:  # noqa: BLE001
+        stress = None
+    notification = build_notification(latest, prev, stress)
     if notification is None:
         print("[info] 通知が必要な変化はありませんでした。", file=sys.stderr)
         return
@@ -105,6 +146,9 @@ def main() -> None:
         print(f"[info] 通知内容:\n{title}\n{body}", file=sys.stderr)
         return
 
+    if issue_exists(repo, token, title):
+        print(f"[info] 同じ日付の通知Issueが既にあるためスキップ: {title}", file=sys.stderr)
+        return
     try:
         create_issue(repo, token, title, body)
         print(f"[info] 通知Issueを作成しました: {title}", file=sys.stderr)
