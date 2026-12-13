@@ -168,13 +168,23 @@ function cell(it) {
   const s = stOf(it);
   const g = GUIDE[it.key] || {};
   return `<div class="sl-cell">
-    <div class="sl-head"><span class="sl-name">${esc(it.label)}</span><span class="sl-badge" style="color:${s.color};background:${s.bg};border-color:${s.color}">${esc(s.short)}</span></div>
+    <div class="sl-head"><span class="sl-name">${esc(it.label)}</span><span>${it.near ? '<span class="sl-badge sl-near" title="悪化線までの距離が、直近10日の変化幅より小さい">接近</span> ' : ''}<span class="sl-badge" style="color:${s.color};background:${s.bg};border-color:${s.color}">${esc(s.short)}</span></span></div>
     ${it.status === 'na' && it.dir !== 'info' ? `<div class="sub">${esc(it.error || 'データなし')}。次回の日次更新で再取得します。</div>` : chartFor(it)}
     <div class="sl-state" style="border-color:${s.color}">${esc(s.label)}${it.status === 'na' && it.dir !== 'info' ? '' : stateLine(it)}</div>
     ${checkLine(it.check)}
     <div class="sl-guide"><div><b>何か</b>${esc(g.what || '')}</div><div><b>なぜ見るか</b>${esc(g.why || '')}</div><div><b>線の読み方</b>${esc(g.read || '')}</div></div>
     <div class="sub" style="font-size:10.5px">出典：${esc(it.source || '')}</div>
   </div>`;
+}
+
+function changesLine(d, name) {
+  const c = d.changes;
+  if (!c || !c.prev_date) return '';
+  const parts = [];
+  if ((c.new_break || []).length) parts.push(`新たに割れ：${c.new_break.map(name).join('、')}`);
+  if ((c.new_near || []).length) parts.push(`新たに接近：${c.new_near.map(name).join('、')}`);
+  if ((c.cleared || []).length) parts.push(`解消：${c.cleared.map(name).join('、')}`);
+  return `<div class="sub" style="margin-top:4px">前回(${esc(c.prev_date)})からの変化：${parts.length ? esc(parts.join(' ／ ')) : 'なし'}</div>`;
 }
 
 function summaryBlock(d) {
@@ -189,7 +199,10 @@ function summaryBlock(d) {
   return `<div class="sl-summary">
     <div class="hero-state" style="margin:0;color:${color}">${esc((s.recovered || []).length)} / ${esc(s.judged ?? 0)} 指標が回復<span class="sub" style="font-size:13px;font-weight:600"> ${esc(label)}</span></div>
     <div class="sl-gchips">${groups}</div>
+    ${s.watch ? `<div class="sl-watch sl-watch-${s.watch === '毎朝' ? 'daily' : 'weekly'}"><b>今の見る頻度：${esc(s.watch)}</b><span class="sub">${s.watch === '毎朝' ? '　悪化線の外か、悪化線に接近している指標がある。離れるまでは毎朝(5分の読み順)。' : '　どの指標も悪化線から離れている。週末に1回で十分。'}</span></div>` : ''}
     ${(s.break || []).length ? `<div class="sub" style="margin-top:6px"><b style="color:var(--err)">悪化線の外：</b>${esc(s.break.map(name).join('、'))}</div>` : ''}
+    ${(s.near || []).length ? `<div class="sub" style="margin-top:4px"><b style="color:var(--warn)">接近(10日分の動きで悪化線に届く距離)：</b>${esc(s.near.map(name).join('、'))}</div>` : ''}
+    ${changesLine(d, name)}
     ${(d.reads || []).length ? `<div class="macro-link" style="margin-top:var(--s3)"><b>指標どうしの突き合わせ：</b><ul style="margin:4px 0 0 18px;padding:0">${d.reads.map((r) => `<li>${esc(r)}</li>`).join('')}</ul></div>` : ''}
   </div>`;
 }
@@ -216,6 +229,10 @@ const CSS = `
 .sl-gchip{font-size:11.5px;padding:3px 8px;border:1px solid var(--div);border-radius:var(--r-full);background:var(--surf)}
 .sl-group{margin-top:var(--s4)}
 .sl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:var(--s4)}
+.sl-near{color:var(--warn);background:var(--warn-h);border-color:var(--warn)}
+.sl-watch{margin-top:8px;padding:6px 10px;border-radius:6px;font-size:12.5px}
+.sl-watch-daily{background:var(--warn-h);border-left:3px solid var(--warn)}
+.sl-watch-weekly{background:var(--ok-h);border-left:3px solid var(--ok)}
 .sl-cell{border:1px solid var(--div);border-radius:var(--r-md);padding:10px;background:var(--surf);display:flex;flex-direction:column;gap:6px}
 .sl-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .sl-name{font-weight:800;font-size:13px}
@@ -238,7 +255,7 @@ function mount(el, url) {
     .catch(() => { el.innerHTML = render(null); });
 }
 
-const api = { render, mount, cell, checkLine, GUIDE };
+const api = { render, mount, cell, checkLine, changesLine, GUIDE };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.StressLadder = api;
 })(typeof window !== 'undefined' ? window : globalThis);

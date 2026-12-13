@@ -104,6 +104,14 @@ def diff(a, b, unit):
     return _r(100 * (b / a - 1), 2)
 
 
+def is_near(status, dist_to_bad, change_10d, direction) -> bool:
+    """接近＝悪化線までの距離が、直近10日の変化幅より小さい(1回の10日分の動きで届く)。
+    自前の閾値は置かず、その指標自身の最近の動きの大きさで測る。"""
+    if direction == "info" or status in ("break", "na") or dist_to_bad is None or not change_10d:
+        return False
+    return abs(dist_to_bad) <= abs(change_10d)
+
+
 def lines_series(s: pd.Series, direction: str, fixed_bad: float | None = None):
     """各日の悪化線(当日を除く60日の安値/高値)と回復線(50日平均)。"""
     if fixed_bad is not None:
@@ -200,17 +208,20 @@ def evaluate(spec: dict, s: pd.Series | None, ohlc: pd.DataFrame | None = None, 
         if v != st.iloc[-1]:
             break
         days_in_state += 1
+    dist_bad = diff(last, bad.iloc[-1], spec["unit"])
+    ch10 = diff(float(s.iloc[i10]), last, spec["unit"])
     return {
         **base,
+        "near": is_near(st.iloc[-1], dist_bad, ch10, spec["dir"]),
         "as_of": s.index[-1].strftime("%Y-%m-%d"),
         "value": _r(last, 4),
         "bad_line": _r(bad.iloc[-1], 4),
         "rec_line": _r(rec.iloc[-1], 4),
         "sma200": _r(sma200.iloc[-1], 4),
         "fixed_bad": fixed,
-        "dist_to_bad": diff(last, bad.iloc[-1], spec["unit"]),
+        "dist_to_bad": dist_bad,
         "dist_to_rec": diff(last, rec.iloc[-1], spec["unit"]),
-        "change_10d": diff(float(s.iloc[i10]), last, spec["unit"]),
+        "change_10d": ch10,
         "pct_rank_5y": _r(100 * (hist5 <= last).mean(), 0),
         "status": st.iloc[-1],
         "days_in_state": days_in_state,
@@ -245,7 +256,7 @@ def evaluate_liquidation(spec: dict, closes: dict) -> dict:
         chart[t] = [_r(100 * v / seg.iloc[0], 2) for v in seg]
     chart["values"] = chart["SPY"]
     return {
-        **base, "as_of": idx[-1].strftime("%Y-%m-%d"), "status": status,
+        **base, "as_of": idx[-1].strftime("%Y-%m-%d"), "status": status, "near": n_below == 2,
         "below_50": {names[t]: v for t, v in below.items()},
         "change_10d_each": {names[t]: v for t, v in ch10.items()},
         "n_below": n_below, "chart": chart, "check": None,
@@ -305,8 +316,39 @@ def summarize(items: dict) -> dict:
         state = "partial"
     else:
         state = "ng"
+    near = [v["key"] for v in judged if v.get("near")]
+    watch = "毎朝" if (n_brk or near) else "週1回"
     return {"state": state, "recovered": by("recovered"), "break": by("break"), "between": by("between"),
-            "judged": len(judged), "groups": groups}
+            "near": near, "watch": watch, "judged": len(judged), "groups": groups}
+
+
+def slim(d: dict | None) -> dict | None:
+    """比較に要る部分だけ(状態・接近・見る頻度)。チャートは持たない。"""
+    if not d:
+        return None
+    return {"date": d.get("date"),
+            "items": {k: {"status": v.get("status"), "near": bool(v.get("near"))} for k, v in (d.get("items") or {}).items()},
+            "summary": {"watch": (d.get("summary") or {}).get("watch")}}
+
+
+def compute_changes(prev: dict | None, curr: dict) -> dict:
+    """前回の出力からの変化。通知(notify_changes.py)と画面で使う。"""
+    p_items = (prev or {}).get("items", {})
+    out = {"new_break": [], "new_near": [], "cleared": [], "prev_date": (prev or {}).get("date")}
+    if prev is None:
+        return out
+    for k, it in curr.get("items", {}).items():
+        was = p_items.get(k) or {}
+        was_brk, was_near = was.get("status") == "break", bool(was.get("near"))
+        now_brk, now_near = it.get("status") == "break", bool(it.get("near"))
+        if now_brk and not was_brk:
+            out["new_break"].append(k)
+        elif now_near and not (was_near or was_brk):
+            out["new_near"].append(k)
+        elif (was_brk or was_near) and not (now_brk or now_near) and it.get("status") in ("between", "recovered"):
+            out["cleared"].append(k)
+    out["watch_changed"] = (prev.get("summary") or {}).get("watch") != (curr.get("summary") or {}).get("watch")
+    return out
 
 
 # ---------------------------------------------------------------- 取得
@@ -375,9 +417,23 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=OUT_PATH)
     args = ap.parse_args()
+    prev = None
+    if os.path.exists(args.out):
+        try:
+            with open(args.out, encoding="utf-8") as f:
+                prev = json.load(f)
+        except Exception:  # noqa: BLE001
+            prev = None
     hist, closes, fred, errors = fetch_all()
     result = build(hist, closes, fred)
     result["fetch_errors"] = errors
+    # 同じデータ日の再実行では、前回の「前回」との比較を引き継ぐ(通知の取りこぼし・二重通知を防ぐ)
+    if prev and prev.get("date") == result.get("date") and prev.get("changes_base"):
+        prev_base = prev["changes_base"]
+    else:
+        prev_base = prev
+    result["changes"] = compute_changes(prev_base, result)
+    result["changes_base"] = slim(prev_base)
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
     with open(args.out, "w", encoding="utf-8") as f:
         json.dump(result, f, ensure_ascii=False, separators=(",", ":"), allow_nan=False)

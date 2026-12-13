@@ -51,3 +51,23 @@ def test_missing_series_is_na():
     res = sl.build({}, {}, {})
     assert all(v["status"] == "na" for v in res["items"].values())
     assert res["summary"]["state"] == "na"
+
+def test_is_near_uses_own_10d_move():
+    assert sl.is_near("between", 1, -1, "down_good") is True      # 1bp先、10日で1bp動いた
+    assert sl.is_near("between", 38, 8, "down_good") is False     # 38bp先、10日で8bp
+    assert sl.is_near("break", 0.1, 5, "up_good") is False        # 割れは接近ではない
+    assert sl.is_near("na", 1, 5, "info") is False
+
+def test_changes_and_watch():
+    base = {"date": "2026-12-10", "items": {"a": {"status": "between", "near": False}, "b": {"status": "between", "near": True}, "c": {"status": "break", "near": False}}, "summary": {"watch": "毎朝"}}
+    curr = {"date": "2026-12-11", "items": {"a": {"status": "break"}, "b": {"status": "recovered", "near": False}, "c": {"status": "break"}}, "summary": {"watch": "毎朝"}}
+    ch = sl.compute_changes(base, curr)
+    assert ch["new_break"] == ["a"] and ch["cleared"] == ["b"] and ch["watch_changed"] is False
+    s = sl.slim({**curr, "items": {"a": {"status": "break", "chart": [1, 2]}}})
+    assert "chart" not in s["items"]["a"]
+
+def test_summary_watch_mode():
+    items = {"x": {"key": "x", "group": "A", "status": "recovered", "near": False}, "y": {"key": "y", "group": "A", "status": "between", "near": True}}
+    assert sl.summarize(items)["watch"] == "毎朝"
+    items["y"]["near"] = False
+    assert sl.summarize(items)["watch"] == "週1回"
