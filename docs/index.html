@@ -125,6 +125,7 @@ tr:last-child td{border-bottom:none;}
 <link rel="stylesheet" href="jiai.css?v=20261107a">
 <link rel="stylesheet" href="portfolio.css?v=20261031b">
 <script src="jiai-ladder.js?v=20261031b" defer></script>
+<script src="stress-ladder.js?v=20261213a" defer></script>
 <script src="theme-leaders.js?v=20261031b" defer></script>
 <script src="next-nvda-data.js?v=20261031b" defer></script>
 <script src="macro-panel.js?v=20261031b" defer></script>
@@ -891,6 +892,11 @@ async function main() {
       <div id="ladder-panel">${window.JiaiLadder ? JiaiLadder.ladderPanel(latest, null) : '<div class="sub">読み込み中...</div>'}</div>
     </div>
 
+    <div class="card">
+      <div class="card-title">1段目の中身：外側のストレス(数値版) — どの線を割るともう一段か／どこまで戻れば回復か</div>
+      <div id="stress-ladder-panel"><div class="sub">読み込み中...</div></div>
+    </div>
+
     <div class="card-title" style="margin:var(--s2) 0 var(--s3)">指数の階層(ステージ分析：いまどの段階にいるか)</div>
     ${window.JiaiLadder ? JiaiLadder.stagePanel(latest) : ""}
 
@@ -982,6 +988,7 @@ async function main() {
   `;
 
   renderTradingViewCalendar("tv-economic-calendar");
+  if (window.StressLadder) StressLadder.mount(document.getElementById("stress-ladder-panel"));
 
   loadRecentHistory(latest.date, 30).then((history) => {
     document.getElementById("history-strip").innerHTML = historyStrip(history);
