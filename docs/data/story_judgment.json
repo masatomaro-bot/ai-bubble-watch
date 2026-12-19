@@ -1,0 +1,70 @@
+{
+ "_note": "物語（堀が崩れたか）のマサトの判定。データでは判定しない。マサトがチャットで伝えた判定をClaudeがここに書く。judgment は『生きている』『疑いあり』『崩れた』『未判定』など、マサトの言葉のまま。",
+ "tickers": {
+  "GOOGL": {
+   "judgment": "未判定",
+   "note": "",
+   "date": null
+  },
+  "META": {
+   "judgment": "未判定",
+   "note": "",
+   "date": null
+  },
+  "MSFT": {
+   "judgment": "未判定",
+   "note": "",
+   "date": null
+  },
+  "AMZN": {
+   "judgment": "未判定",
+   "note": "",
+   "date": null
+  },
+  "NVDA": {
+   "judgment": "未判定",
+   "note": "",
+   "date": null
+  },
+  "AVGO": {
+   "judgment": "未判定",
+   "note": "",
+   "date": null
+  },
+  "V": {
+   "judgment": "未判定",
+   "note": "",
+   "date": null
+  },
+  "LLY": {
+   "judgment": "未判定",
+   "note": "",
+   "date": null
+  },
+  "JPM": {
+   "judgment": "未判定",
+   "note": "",
+   "date": null
+  },
+  "BLK": {
+   "judgment": "未判定",
+   "note": "",
+   "date": null
+  },
+  "BX": {
+   "judgment": "未判定",
+   "note": "",
+   "date": null
+  },
+  "SBUX": {
+   "judgment": "未判定",
+   "note": "",
+   "date": null
+  },
+  "MCD": {
+   "judgment": "未判定",
+   "note": "",
+   "date": null
+  }
+ }
+}

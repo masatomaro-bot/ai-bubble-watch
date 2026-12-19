@@ -1,4 +1,4 @@
-name: Technical Practice Daily (地合い + FFTYスクリーニング)
+name: Technical Practice Daily (地合い + 機会ウォッチ)
 
 on:
   schedule:
@@ -98,11 +98,16 @@ jobs:
           MAX_BREADTH_TICKERS: ${{ inputs.max_breadth_tickers }}
         run: python market_climate.py
 
-      - name: Run FFTY screener
+      # 機会ウォッチ v3(docs/data/opportunity_v3.json)。2026-12-20 追加。FFTYスクリーナーの工程はここで置き換えた。
+      # 局面(信用×金利)・RS(対SPY・対同業)・レッテルPER(SECの決算データ)を毎日計算する。
+      # SECの決まりで連絡先が必要なので、リポジトリのシークレット SEC_USER_AGENT を使う(未設定ならレッテルPERだけ「計算できず」)。
+      # 失敗しても地合いの更新を止めない。
+      - name: Update opportunity watch v3 (機会ウォッチ)
+        if: always()
+        continue-on-error: true
         env:
-          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
-          SPREADSHEET_ID: ${{ secrets.SPREADSHEET_ID }}
-        run: python ffty_screener.py
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: python opportunity_v3.py
 
       # ポートフォリオウォッチ(docs/data/per_watch.json)の株価・今のPER・位置・週足を更新する。
       # EPSの前提には触らない(technical-practice/per_watch.py の冒頭を参照)。
@@ -138,10 +143,11 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add docs/data/history docs/data/ffty_latest.json 2>/dev/null || git add docs/data/history
+          git add docs/data/history
           git add docs/data/per_watch.json 2>/dev/null || true
           git add docs/data/divergence.json 2>/dev/null || true
           git add docs/data/stress_ladder.json 2>/dev/null || true
+          git add docs/data/opportunity_v3.json 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "[info] 履歴JSONに変更なし、コミットをスキップ"
           else

@@ -1,0 +1,48 @@
+name: Opportunity Watch v3 check (機会ウォッチv3の計算だけを今すぐ実行)
+
+# 機会ウォッチv3(docs/data/opportunity_v3.json)だけを作り直す。2026-12-20 追加。
+# 毎日の更新は Technical Practice Daily の中で行う。これは計算を確かめたいときの手動実行用。
+# 作業ブランチ(claude/opportunity-v3)へのpushでも動き、結果をそのブランチにコミットする。
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/opportunity-v3"]
+    paths:
+      - "technical-practice/opportunity_v3.py"
+      - "technical-practice/opportunity_v3_config.json"
+      - ".github/workflows/opportunity_v3_check.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: opportunity-v3-check
+  cancel-in-progress: true
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: technical-practice
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install yfinance pandas numpy
+      - name: Build opportunity_v3.json
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: python opportunity_v3.py
+      - name: Commit
+        working-directory: ${{ github.workspace }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs/data/opportunity_v3.json
+          if git diff --cached --quiet; then echo "[info] 変更なし"; exit 0; fi
+          git commit -m "機会ウォッチv3のJSONを更新 ($(date -u +%Y-%m-%d))"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

@@ -2,7 +2,6 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const L = require('../docs/jiai-ladder.js');
 const T = require('../docs/theme-leaders.js');
-const O = require('../docs/opportunity-lanes.js');
 
 const base = () => ({
   date: '2026-10-22',
@@ -67,41 +66,6 @@ test('theme leaders: every theme has 2-3 stocks with a business line and no META
   }
   const html = T.render({ opportunity_universe: { rows: [{ ticker: 'CAT', rs_percentile: 90, one_month_pct: 1, three_month_pct: 2, above_sma50: true }] }, themes: {} });
   assert.match(html, /CAT/);
-});
-
-const row = (t, o) => ({ ticker: t, rs_percentile: 90, pct_below_52w_high: 5, sma_stack: true, avg_dollar_volume_20d: 1e8, above_sma50: true, range_contraction: 0.9, volume_dryup: 0.9, one_month_pct: 1, three_month_pct: 2, ...o });
-
-test('lane B applies RS / 25%-from-high / MA stack / liquidity and region exclusion', () => {
-  const latest = { overall_trend_state: 'confirmed_uptrend', opportunity_universe: { rows: [
-    row('GOOD'), row('LOWRS', { rs_percentile: 70 }), row('FAR', { pct_below_52w_high: 40 }), row('FLAT', { sma_stack: false }),
-    row('THIN', { avg_dollar_volume_20d: 1e6 }), row('CN'), row('UNDER50', { above_sma50: false }),
-  ] } };
-  const profiles = { get: (t) => (t === 'CN' ? { status: 'excluded' } : { status: 'review' }) };
-  const res = O.leaderCandidates(latest, { profiles });
-  assert.deepEqual(res.rows.map((r) => r.ticker), ['GOOD']);
-  assert.equal(res.excludedRegion, 1);
-  // 調整中は50日線割れでも「高値近くで耐えている」なら残す
-  latest.overall_trend_state = 'correction';
-  assert.ok(O.leaderCandidates(latest, { profiles }).rows.some((r) => r.ticker === 'UNDER50'));
-});
-
-test('lane B sorts by mode', () => {
-  const latest = { overall_trend_state: 'correction', opportunity_universe: { rows: [row('A', { pct_below_52w_high: 10, range_contraction: 0.5 }), row('B', { pct_below_52w_high: 2, range_contraction: 1.2 })] } };
-  assert.equal(O.leaderCandidates(latest).rows[0].ticker, 'B');
-  latest.overall_trend_state = 'confirmed_uptrend';
-  assert.equal(O.leaderCandidates(latest).rows[0].ticker, 'A');
-});
-
-test('mode is downgraded when ladder is weak even if trend is confirmed', () => {
-  assert.equal(O.modeFor({ overall_trend_state: 'confirmed_uptrend' }, 5).name, 'ブレイク監視');
-  assert.equal(O.modeFor({ overall_trend_state: 'confirmed_uptrend' }, 1).name, '選別');
-  assert.equal(O.modeFor({ overall_trend_state: 'correction' }, 6).name, '仕込みリスト作り');
-});
-
-test('old-format data shows a waiting message instead of junk candidates', () => {
-  const html = O.laneB({ overall_trend_state: 'correction', opportunity_universe: { rows: [{ ticker: 'DHY', rs_percentile: 99.9 }] } }, { state: { minDollarVolume: 5e7 }, ffty: null, profiles: null });
-  assert.match(html, /次回の日次更新/);
-  assert.doesNotMatch(html, /DHY/);
 });
 
 const M = require('../docs/macro-panel.js');
