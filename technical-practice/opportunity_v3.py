@@ -585,7 +585,7 @@ def main() -> int:
     stocks = sorted({t for L in cfg["labels"].values() for t in L["main"] + L["peers"]})
     prices, splits = fetch_prices(stocks + ["SPY", "HYG", "IEF", "^TNX"])
     errors: list[str] = []
-    ua = os.environ.get("SEC_USER_AGENT", "").strip()
+    ua = " ".join(os.environ.get("SEC_USER_AGENT", "").split())  # 改行や余分な空白が入っていても1行にする
     facts = {}
     if ua:
         facts, errs = sec_facts([t for t in stocks if t not in cfg.get("exclude_from_label", [])], cfg.get("old_ciks", {}), ua)
