@@ -128,12 +128,8 @@ tr:last-child td{border-bottom:none;}
 <script src="stress-ladder.js?v=20261213b" defer></script>
 <script src="theme-leaders.js?v=20261031b" defer></script>
 <script src="macro-panel.js?v=20261031b" defer></script>
-<script src="opportunity-rules.js?v=20261031b" defer></script>
 <script src="issuer-profiles.js?v=20261031b" defer></script>
-<script src="opportunity-discovery.js?v=20261031b" defer></script>
-<script src="opportunity-stories-data.js?v=20261031b" defer></script>
-<script src="opportunity-stories.js?v=20261031b" defer></script>
-<script src="opportunity.js?v=20261107a" defer></script>
+<script src="watch-nav.js?v=20261220a" defer></script>
 <script src="opportunity-v3.js?v=20261220a" defer></script>
 <script src="portfolio.js?v=20261129a" defer></script>
 <script src="weekly-watch.js?v=20261129a" defer></script>
@@ -166,10 +162,6 @@ tr:last-child td{border-bottom:none;}
   <nav class="op-actions research-links" aria-label="市場の調査リンク"><a class="op-btn" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPTを開く ↗</a><a class="op-btn" href="https://www.tradingview.com/symbols/SPX/" target="_blank" rel="noopener noreferrer">S&amp;P 500のチャート ↗</a></nav>
   <div id="opportunity-wrap" hidden>
     <div id="op-lanes"></div>
-    <details class="op-legacy">
-      <summary>保存済みの監視メモ・企業ストーリー(旧画面)</summary>
-      <section id="opportunity" aria-label="機会ウォッチ(旧画面)"></section>
-    </details>
   </div>
   <div id="portfolio-wrap" hidden><section id="portfolio" aria-label="ポートフォリオウォッチ"></section></div>
   <div id="weekly-wrap" hidden><section id="ledger" aria-label="懸念台帳と逆行日"></section><section id="weekly" aria-label="週間ウォッチ"><div class="loading">週間データを読み込み中...</div></section></div>
@@ -831,7 +823,7 @@ const watchMeta = {};
 function currentView() {
   const h = (location.hash || "").replace("#", "");
   if (h === "portfolio" || h === "weekly") return h;
-  if (h === "opportunity" || h.startsWith("review-")) return "opportunity";
+  if (h === "opportunity") return "opportunity";
   return "climate";
 }
 function refreshTopbarMeta() {
