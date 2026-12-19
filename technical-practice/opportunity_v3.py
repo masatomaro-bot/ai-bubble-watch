@@ -138,6 +138,19 @@ def fix_share_units(rows: list[dict]) -> tuple[list[dict], list[dict]]:
     戻り値: (補正後の行, 補正した箇所の一覧)
     """
     fixed, notes = [], []
+    # 1) 絶対値で明らかにおかしい値：対象は大型株だけなので、株数が10万株未満なら百万株単位、
+    #    5,000万株未満なら千株単位のまま登録されたとみなす（MCDは2年間ずっと百万株単位だったため、
+    #    前後の値と比べる2)だけでは直らなかった）
+    pre = []
+    for r in rows:
+        v = r["val"]
+        factor = 1e6 if 0 < v < 1e5 else 1000.0 if 0 < v < 5e7 else None
+        if factor:
+            notes.append({"end": r["end"].isoformat(), "raw": v, "factor": factor})
+            r = {**r, "val": v * factor}
+        pre.append(r)
+    rows = pre
+    # 2) 前後2年の中央値と比べてずれている値
     for i, r in enumerate(rows):
         near = [x["val"] for j, x in enumerate(rows) if j != i and abs((x["end"] - r["end"]).days) <= 730]
         v = r["val"]

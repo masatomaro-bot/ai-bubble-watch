@@ -49,6 +49,13 @@ def test_fix_share_units_like_mcd_and_nvda():
     assert len(notes) == 2
 
 
+def test_fix_share_units_when_two_years_are_wrong_like_mcd():
+    rows = [{"end": date(2023, 12, 31), "val": 731.6e6, "filed": date(2024, 2, 1)}]
+    rows += [{"end": date(2024 + i // 4, 3 * (i % 4) + 3, 28), "val": 708.3, "filed": date(2024 + i // 4, 3 * (i % 4) + 3, 28)} for i in range(8)]
+    fixed, _ = o.fix_share_units(rows)
+    assert all(abs(r["val"] - 708.3e6) < 1 or abs(r["val"] - 731.6e6) < 1 for r in fixed)
+
+
 def test_split_factor_uses_splits_after_filing():
     splits = [(date(2014, 4, 3), 1.998), (date(2022, 7, 18), 20.0)]
     assert o.split_factor_after(splits, date(2014, 4, 1)) == pytest.approx(39.96)
