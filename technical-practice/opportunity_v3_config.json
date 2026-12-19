@@ -1,0 +1,62 @@
+{
+  "_note": "機会ウォッチv3の設定。レッテル・同業・グループは2026-12-19〜20のAntigravity検証（手順3〜5）で使ったものと同じ。銘柄を足すときはここに追加する。",
+  "labels": {
+    "ads": {"name": "広告", "main": ["GOOGL", "META"], "peers": []},
+    "cloud": {"name": "インフラ・クラウド", "main": ["MSFT", "AMZN"], "peers": ["ORCL"]},
+    "semis": {"name": "半導体", "main": ["NVDA", "AVGO"], "peers": ["AMD", "QCOM"]},
+    "payments": {"name": "決済", "main": ["V"], "peers": ["MA"]},
+    "pharma": {"name": "医薬", "main": ["LLY"], "peers": ["JNJ", "MRK", "ABBV"]},
+    "banks": {"name": "銀行", "main": ["JPM"], "peers": ["BAC", "WFC"]},
+    "funds": {"name": "ファンド", "main": ["BLK", "BX"], "peers": ["KKR", "TROW"]},
+    "consumer": {"name": "消費ブランド", "main": ["SBUX", "MCD"], "peers": ["COST", "CMG"]}
+  },
+  "rate_sensitive_labels": ["ads", "cloud", "semis", "payments"],
+  "old_ciks": {"GOOGL": ["0001288776"], "BLK": ["0001364742"]},
+  "exclude_share_periods": {"BX": [["2015-01-01", "2020-08-07"]]},
+  "exclude_from_label": ["V"],
+  "history": {
+    "_source": "Antigravity手順5 表2（2026-12-20）。200日線割れと合図A（レッテル下位20%）の日に買った場合の12か月後の対SPY差（%ポイント）と、63営業日の重複を除いた局面数。金利で動くは主役6社、金利で動かないは主役6社。",
+    "rate": {
+      "healthy": {
+        "both_hold": {"excess_12m": 32.9, "phases": 5},
+        "spy_broken": {"excess_12m": 30.7, "phases": 7},
+        "peer_broken": {"excess_12m": 38.8, "phases": 2},
+        "both_broken": {"excess_12m": 8.6, "phases": 15}
+      },
+      "broken_falling": {
+        "both_hold": {"excess_12m": 54.5, "phases": 5},
+        "spy_broken": {"excess_12m": 33.2, "phases": 6},
+        "peer_broken": {"excess_12m": 16.3, "phases": 5},
+        "both_broken": {"excess_12m": 10.3, "phases": 16}
+      },
+      "broken_rising": {
+        "both_hold": {"excess_12m": 33.0, "phases": 1},
+        "spy_broken": {"excess_12m": 61.0, "phases": 2},
+        "peer_broken": {"excess_12m": null, "phases": 0},
+        "both_broken": {"excess_12m": 2.8, "phases": 4}
+      }
+    },
+    "moat": {
+      "healthy": {
+        "both_hold": {"excess_12m": 18.6, "phases": 4},
+        "spy_broken": {"excess_12m": 10.6, "phases": 10},
+        "peer_broken": {"excess_12m": 1.2, "phases": 5},
+        "both_broken": {"excess_12m": -1.3, "phases": 16}
+      },
+      "broken_falling": {
+        "both_hold": {"excess_12m": -9.8, "phases": 7},
+        "spy_broken": {"excess_12m": 1.3, "phases": 12},
+        "peer_broken": {"excess_12m": 11.7, "phases": 6},
+        "both_broken": {"excess_12m": 11.4, "phases": 14}
+      },
+      "broken_rising": {
+        "both_hold": {"excess_12m": 22.3, "phases": 2},
+        "spy_broken": {"excess_12m": 7.0, "phases": 3},
+        "peer_broken": {"excess_12m": -5.6, "phases": 1},
+        "both_broken": {"excess_12m": 3.7, "phases": 9}
+      }
+    },
+    "deep_rs_limit": -20.0,
+    "deep_rs_note": "金利で動く×信用崩れ×金利低下で、対SPYのRSが−20ポイントより弱かった事例は過去2件だけ（最も弱かったのは2026年3月のAVGOの−20.8）。これより弱い値は過去の範囲外。"
+  }
+}
