@@ -42,6 +42,7 @@ function regimeCard(d) {
       <span class="badge ${c.broken ? 'err' : 'ok'}">信用 ${c.broken ? '崩れ' : '健全'}：HYG÷IEF ${num(c.ratio, 4)}（200日線から ${signed(c.gap_pct, 2)}%）</span>
       <span class="badge ${t.falling ? 'ok' : 'warn'}">金利 ${t.falling ? '低下' : '上昇'}：10年債 ${num(t.tnx, 2)}%（50日線 ${num(t.sma50, 2)}%、差 ${signed(t.gap_pt, 2)}）</span>
     </div>
+    ${(t.gap_pt !== undefined && Math.abs(t.gap_pt) < 0.05) || (c.gap_pct !== undefined && Math.abs(c.gap_pct) < 0.5) ? `<div class="sub" style="margin-bottom:6px;color:var(--warn)">${Math.abs(t.gap_pt) < 0.05 ? '金利が50日線のすぐそば（差0.05ポイント未満）。局面が「信用崩れ×金利上昇」に変わりやすい。' : ''}${Math.abs(c.gap_pct) < 0.5 ? '信用が200日線のすぐそば（差0.5%未満）。局面が「信用健全」に変わりやすい。' : ''}</div>` : ''}
     <div class="sub">この局面になった日 ${esc(r.since || '-')} ／ データ日 ${esc(d.date || '-')}（米国市場の終値）／ 作成 ${esc(d.generated_at || '-')}</div>
   </div>`;
 }
