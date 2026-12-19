@@ -41,8 +41,12 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          # 再実行では古いコミットから始まるので、最新のブランチに載せ直してからJSONだけを置く
+          cp docs/data/opportunity_v3.json /tmp/opportunity_v3.json
+          git fetch origin "${GITHUB_REF_NAME}"
+          git reset --hard "origin/${GITHUB_REF_NAME}"
+          cp /tmp/opportunity_v3.json docs/data/opportunity_v3.json
           git add docs/data/opportunity_v3.json
           if git diff --cached --quiet; then echo "[info] 変更なし"; exit 0; fi
           git commit -m "機会ウォッチv3のJSONを更新 ($(date -u +%Y-%m-%d))"
-          git pull --rebase origin "${GITHUB_REF_NAME}"
           git push origin "HEAD:${GITHUB_REF_NAME}"
