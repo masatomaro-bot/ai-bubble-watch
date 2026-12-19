@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-19T23:07:05Z",
+ "generated_at": "2026-12-19T23:19:00Z",
  "date": "2026-12-18",
  "regime": {
   "key": "broken_falling",
@@ -2266,6 +2266,6 @@
  "deep_rs_note": "金利で動く×信用崩れ×金利低下で、対SPYのRSが−20ポイントより弱かった事例は過去2件だけ（最も弱かったのは2026年3月のAVGOの−20.8）。これより弱い値は過去の範囲外。",
  "unit_corrections": {},
  "errors": [
-  "SEC_USER_AGENT が未設定のため、レッテルPERは計算できず"
+  "SECの銘柄一覧を取得できず: Invalid header value b'masato\\nmasatomaro+invest@gmail.com'"
  ]
 }
