@@ -1,20 +1,20 @@
 {
- "generated_at": "2026-12-22T22:58:30Z",
- "date": "2026-12-22",
+ "generated_at": "2026-12-23T22:54:10Z",
+ "date": "2026-12-23",
  "regime": {
   "key": "broken_rising",
   "label": "信用崩れ×金利上昇",
   "since": "2026-12-21",
   "credit": {
-   "ratio": 0.8387,
+   "ratio": 0.8397,
    "sma200": 0.8479,
-   "gap_pct": -1.09,
+   "gap_pct": -0.97,
    "broken": true
   },
   "rate": {
-   "tnx": 5.011,
+   "tnx": 5.028,
    "sma50": 4.995,
-   "gap_pt": 0.016,
+   "gap_pt": 0.033,
    "falling": false
   },
   "series": [
@@ -1832,10 +1832,10 @@
     5.0
    ],
    [
-    "2026-12-22",
-    0.8387,
+    "2026-12-23",
+    0.8397,
     0.8479,
-    5.011,
+    5.028,
     4.995
    ]
   ]
@@ -1846,17 +1846,17 @@
    "label_key": "ads",
    "label_name": "広告",
    "group": "rate",
-   "close": 289.92,
-   "sma200_gap_pct": -13.2,
+   "close": 289.42,
+   "sma200_gap_pct": -13.4,
    "below_sma200": true,
    "rs": {
-    "spy63": -9.09,
-    "peer63": -12.56,
-    "spy126": -15.42,
-    "peer126": -47.3,
+    "spy63": -9.98,
+    "peer63": -12.46,
+    "spy126": -16.34,
+    "peer126": -47.12,
     "combo": "both_broken",
     "combo_label": "両方崩れ",
-    "rsline_from_high_pct": -26.87,
+    "rsline_from_high_pct": -27.56,
     "peers": [
      "META"
     ]
@@ -1866,17 +1866,17 @@
     "mult": 22.8,
     "floor": 23.7,
     "rel": 0.96,
-    "position": 45.8,
+    "position": 46.0,
     "state": "圏外",
     "last_filed": "2026-10-29",
     "single_peer": true,
     "decomposition": {
      "kind": "価格主導",
-     "mult_change_pct": -25.3,
-     "price_share": 59.8,
-     "profit_share": 43.8,
+     "mult_change_pct": -25.5,
+     "price_share": 60.1,
+     "profit_share": 43.5,
      "shares_share": -3.6,
-     "price_change_pct": -16.0,
+     "price_change_pct": -16.2,
      "profit_change_pct": 13.6
     }
    },
@@ -1895,17 +1895,17 @@
    "label_key": "ads",
    "label_name": "広告",
    "group": "rate",
-   "close": 732.04,
-   "sma200_gap_pct": 16.4,
+   "close": 730.22,
+   "sma200_gap_pct": 16.1,
    "below_sma200": false,
    "rs": {
-    "spy63": 3.47,
-    "peer63": 12.56,
-    "spy126": 31.89,
-    "peer126": 47.3,
+    "spy63": 2.48,
+    "peer63": 12.46,
+    "spy126": 30.78,
+    "peer126": 47.12,
     "combo": "both_hold",
     "combo_label": "両方保持",
-    "rsline_from_high_pct": -5.57,
+    "rsline_from_high_pct": -6.54,
     "peers": [
      "GOOGL"
     ]
@@ -1915,13 +1915,13 @@
     "mult": 23.7,
     "floor": 22.8,
     "rel": 1.04,
-    "position": 54.3,
+    "position": 54.1,
     "state": "圏外",
     "last_filed": "2026-10-22",
     "single_peer": true,
     "decomposition": {
      "kind": "倍率低下なし",
-     "mult_change_pct": 47.0
+     "mult_change_pct": 46.7
     }
    },
    "history": {
@@ -1939,17 +1939,17 @@
    "label_key": "cloud",
    "label_name": "インフラ・クラウド",
    "group": "rate",
-   "close": 458.91,
-   "sma200_gap_pct": 2.0,
+   "close": 460.21,
+   "sma200_gap_pct": 2.3,
    "below_sma200": false,
    "rs": {
-    "spy63": -3.23,
-    "peer63": -3.89,
-    "spy126": 26.19,
-    "peer126": 29.87,
+    "spy63": -3.72,
+    "peer63": -3.63,
+    "spy126": 25.76,
+    "peer126": 30.21,
     "combo": "both_broken",
     "combo_label": "両方崩れ",
-    "rsline_from_high_pct": -13.87,
+    "rsline_from_high_pct": -14.3,
     "peers": [
      "AMZN",
      "ORCL"
@@ -1957,16 +1957,16 @@
    },
    "label_per": {
     "basis": "営業利益",
-    "mult": 20.9,
+    "mult": 21.0,
     "floor": 21.4,
     "rel": 0.98,
-    "position": 94.2,
+    "position": 94.4,
     "state": "圏外",
     "last_filed": "2026-10-28",
     "single_peer": false,
     "decomposition": {
      "kind": "倍率低下なし",
-     "mult_change_pct": 14.6
+     "mult_change_pct": 15.0
     }
    },
    "history": {
@@ -1984,17 +1984,17 @@
    "label_key": "cloud",
    "label_name": "インフラ・クラウド",
    "group": "rate",
-   "close": 272.83,
-   "sma200_gap_pct": 9.0,
+   "close": 273.24,
+   "sma200_gap_pct": 9.2,
    "below_sma200": false,
    "rs": {
-    "spy63": 14.55,
-    "peer63": 22.78,
-    "spy126": 17.08,
-    "peer126": 16.2,
+    "spy63": 13.96,
+    "peer63": 22.9,
+    "spy126": 16.47,
+    "peer126": 16.28,
     "combo": "both_hold",
     "combo_label": "両方保持",
-    "rsline_from_high_pct": -1.18,
+    "rsline_from_high_pct": -1.81,
     "peers": [
      "MSFT",
      "ORCL"
@@ -2005,17 +2005,17 @@
     "mult": 28.6,
     "floor": 17.6,
     "rel": 1.63,
-    "position": 51.0,
+    "position": 51.1,
     "state": "圏外",
     "last_filed": "2026-10-30",
     "single_peer": false,
     "decomposition": {
      "kind": "利益主導",
-     "mult_change_pct": -4.2,
-     "price_share": -355.3,
-     "profit_share": 467.1,
-     "shares_share": -11.8,
-     "price_change_pct": 16.5,
+     "mult_change_pct": -4.1,
+     "price_share": -371.9,
+     "profit_share": 484.1,
+     "shares_share": -12.2,
+     "price_change_pct": 16.6,
      "profit_change_pct": 22.2
     }
    },
@@ -2034,17 +2034,17 @@
    "label_key": "semis",
    "label_name": "半導体",
    "group": "rate",
-   "close": 134.93,
-   "sma200_gap_pct": -32.0,
+   "close": 140.81,
+   "sma200_gap_pct": -29.1,
    "below_sma200": true,
    "rs": {
-    "spy63": -35.07,
-    "peer63": -22.19,
-    "spy126": -31.58,
-    "peer126": -23.71,
+    "spy63": -33.21,
+    "peer63": -20.8,
+    "spy126": -29.4,
+    "peer126": -23.06,
     "combo": "both_broken",
     "combo_label": "両方崩れ",
-    "rsline_from_high_pct": -41.23,
+    "rsline_from_high_pct": -39.15,
     "peers": [
      "AVGO",
      "AMD",
@@ -2053,20 +2053,20 @@
    },
    "label_per": {
     "basis": "営業利益",
-    "mult": 13.6,
-    "floor": 34.0,
-    "rel": 0.4,
-    "position": 0.7,
+    "mult": 14.2,
+    "floor": 34.9,
+    "rel": 0.41,
+    "position": 0.8,
     "state": "下位20%圏内",
     "last_filed": "2026-12-09",
     "single_peer": false,
     "decomposition": {
-     "kind": "混合",
-     "mult_change_pct": -54.4,
-     "price_share": 49.5,
-     "profit_share": 49.4,
+     "kind": "利益主導",
+     "mult_change_pct": -52.4,
+     "price_share": 46.6,
+     "profit_share": 52.2,
      "shares_share": 1.1,
-     "price_change_pct": -32.2,
+     "price_change_pct": -29.2,
      "profit_change_pct": 47.3
     }
    },
@@ -2085,17 +2085,17 @@
    "label_key": "semis",
    "label_name": "半導体",
    "group": "rate",
-   "close": 388.94,
-   "sma200_gap_pct": 5.5,
+   "close": 399.65,
+   "sma200_gap_pct": 8.3,
    "below_sma200": false,
    "rs": {
-    "spy63": 14.66,
-    "peer63": 32.17,
-    "spy126": 2.42,
-    "peer126": 19.84,
+    "spy63": 16.93,
+    "peer63": 33.24,
+    "spy126": 4.44,
+    "peer126": 21.43,
     "combo": "both_hold",
     "combo_label": "両方保持",
-    "rsline_from_high_pct": -16.0,
+    "rsline_from_high_pct": -14.36,
     "peers": [
      "NVDA",
      "AMD",
@@ -2104,20 +2104,20 @@
    },
    "label_per": {
     "basis": "営業利益",
-    "mult": 34.0,
-    "floor": 20.0,
-    "rel": 1.7,
-    "position": 82.9,
+    "mult": 34.9,
+    "floor": 20.3,
+    "rel": 1.72,
+    "position": 84.5,
     "state": "圏外",
     "last_filed": "2026-12-16",
     "single_peer": false,
     "decomposition": {
      "kind": "利益主導",
-     "mult_change_pct": -40.3,
-     "price_share": -3.5,
-     "profit_share": 99.8,
-     "shares_share": 3.7,
-     "price_change_pct": 1.8,
+     "mult_change_pct": -38.6,
+     "price_share": -9.2,
+     "profit_share": 105.3,
+     "shares_share": 3.9,
+     "price_change_pct": 4.6,
      "profit_change_pct": 67.2
     }
    },
@@ -2136,17 +2136,17 @@
    "label_key": "payments",
    "label_name": "決済",
    "group": "rate",
-   "close": 438.72,
-   "sma200_gap_pct": 21.7,
+   "close": 440.76,
+   "sma200_gap_pct": 22.2,
    "below_sma200": false,
    "rs": {
-    "spy63": 26.45,
-    "peer63": 1.72,
-    "spy126": 32.67,
-    "peer126": -3.44,
+    "spy63": 26.26,
+    "peer63": 1.66,
+    "spy126": 32.5,
+    "peer126": -3.53,
     "combo": "both_hold",
     "combo_label": "両方保持",
-    "rsline_from_high_pct": -2.05,
+    "rsline_from_high_pct": -2.37,
     "peers": [
      "MA"
     ]
@@ -2167,17 +2167,17 @@
    "label_key": "pharma",
    "label_name": "医薬",
    "group": "moat",
-   "close": 1321.72,
-   "sma200_gap_pct": 14.5,
+   "close": 1329.23,
+   "sma200_gap_pct": 15.1,
    "below_sma200": false,
    "rs": {
-    "spy63": 19.93,
-    "peer63": 20.31,
-    "spy126": 18.92,
-    "peer126": 5.37,
+    "spy63": 19.83,
+    "peer63": 20.32,
+    "spy126": 18.81,
+    "peer126": 4.64,
     "combo": "both_hold",
     "combo_label": "両方保持",
-    "rsline_from_high_pct": -8.44,
+    "rsline_from_high_pct": -8.64,
     "peers": [
      "JNJ",
      "MRK",
@@ -2186,8 +2186,8 @@
    },
    "label_per": {
     "basis": "税引前利益で代用",
-    "mult": 34.0,
-    "floor": 35.1,
+    "mult": 34.2,
+    "floor": 35.4,
     "rel": 0.97,
     "position": 2.4,
     "state": "下位20%圏内",
@@ -2195,7 +2195,7 @@
     "single_peer": false,
     "decomposition": {
      "kind": "倍率低下なし",
-     "mult_change_pct": 5.6
+     "mult_change_pct": 6.2
     }
    },
    "history": {
@@ -2213,17 +2213,17 @@
    "label_key": "banks",
    "label_name": "銀行",
    "group": "moat",
-   "close": 307.5,
-   "sma200_gap_pct": -5.6,
+   "close": 308.99,
+   "sma200_gap_pct": -5.2,
    "below_sma200": true,
    "rs": {
-    "spy63": -3.8,
-    "peer63": 1.76,
-    "spy126": -7.16,
-    "peer126": 5.48,
+    "spy63": -4.11,
+    "peer63": 1.2,
+    "spy126": -7.5,
+    "peer126": 4.95,
     "combo": "spy_broken",
     "combo_label": "対SPYだけ崩れ",
-    "rsline_from_high_pct": -13.12,
+    "rsline_from_high_pct": -13.38,
     "peers": [
      "BAC",
      "WFC"
@@ -2232,19 +2232,19 @@
    "label_per": {
     "basis": "税引前利益で代用",
     "mult": 9.7,
-    "floor": 8.2,
-    "rel": 1.18,
-    "position": 95.1,
+    "floor": 8.3,
+    "rel": 1.17,
+    "position": 94.0,
     "state": "圏外",
     "last_filed": "2026-11-03",
     "single_peer": false,
     "decomposition": {
      "kind": "利益主導",
-     "mult_change_pct": -20.4,
-     "price_share": 35.6,
-     "profit_share": 58.4,
-     "shares_share": 6.0,
-     "price_change_pct": -7.8,
+     "mult_change_pct": -20.0,
+     "price_share": 34.2,
+     "profit_share": 59.7,
+     "shares_share": 6.2,
+     "price_change_pct": -7.3,
      "profit_change_pct": 14.2
     }
    },
@@ -2263,17 +2263,17 @@
    "label_key": "funds",
    "label_name": "ファンド",
    "group": "moat",
-   "close": 1118.57,
-   "sma200_gap_pct": 4.0,
+   "close": 1129.72,
+   "sma200_gap_pct": 5.0,
    "below_sma200": false,
    "rs": {
-    "spy63": 10.53,
-    "peer63": 10.18,
-    "spy126": 14.46,
-    "peer126": 12.71,
+    "spy63": 10.83,
+    "peer63": 11.29,
+    "spy126": 14.81,
+    "peer126": 14.49,
     "combo": "both_hold",
     "combo_label": "両方保持",
-    "rsline_from_high_pct": -8.72,
+    "rsline_from_high_pct": -8.53,
     "peers": [
      "BX",
      "KKR",
@@ -2282,21 +2282,16 @@
    },
    "label_per": {
     "basis": "営業利益",
-    "mult": 19.9,
-    "floor": 11.2,
-    "rel": 1.77,
-    "position": 80.6,
+    "mult": 20.1,
+    "floor": 11.1,
+    "rel": 1.8,
+    "position": 82.9,
     "state": "圏外",
     "last_filed": "2026-11-04",
     "single_peer": false,
     "decomposition": {
-     "kind": "利益主導",
-     "mult_change_pct": -0.0,
-     "price_share": -62731.0,
-     "profit_share": 61358.8,
-     "shares_share": 1472.2,
-     "price_change_pct": 13.8,
-     "profit_change_pct": 13.5
+     "kind": "倍率低下なし",
+     "mult_change_pct": 1.0
     }
    },
    "history": {
@@ -2314,17 +2309,17 @@
    "label_key": "funds",
    "label_name": "ファンド",
    "group": "moat",
-   "close": 114.26,
-   "sma200_gap_pct": -6.0,
+   "close": 113.54,
+   "sma200_gap_pct": -6.6,
    "below_sma200": true,
    "rs": {
-    "spy63": 0.89,
-    "peer63": 0.54,
-    "spy126": 1.74,
-    "peer126": -0.07,
-    "combo": "both_hold",
-    "combo_label": "両方保持",
-    "rsline_from_high_pct": -33.67,
+    "spy63": -0.46,
+    "peer63": -0.47,
+    "spy126": 0.32,
+    "peer126": -1.14,
+    "combo": "both_broken",
+    "combo_label": "両方崩れ",
+    "rsline_from_high_pct": -34.6,
     "peers": [
      "BLK",
      "KKR",
@@ -2333,31 +2328,31 @@
    },
    "label_per": {
     "basis": "税引前利益で代用",
-    "mult": 11.2,
+    "mult": 11.1,
     "floor": 14.0,
     "rel": 0.8,
-    "position": 21.0,
+    "position": 20.2,
     "state": "圏外",
     "last_filed": "2026-11-06",
     "single_peer": false,
     "decomposition": {
      "kind": "利益主導",
-     "mult_change_pct": -9.5,
-     "price_share": -11.3,
-     "profit_share": 128.6,
-     "shares_share": -17.4,
-     "price_change_pct": 1.1,
+     "mult_change_pct": -10.0,
+     "price_share": -4.6,
+     "profit_share": 120.9,
+     "shares_share": -16.3,
+     "price_change_pct": 0.5,
      "profit_change_pct": 13.6
     }
    },
    "history": {
-    "excess_12m": 22.3,
-    "phases": 2,
-    "few": true
+    "excess_12m": 3.7,
+    "phases": 9,
+    "few": false
    },
    "reading": {
     "tone": "muted",
-    "text": "回数が少なく判断できない"
+    "text": "SPYとほぼ同じ"
    }
   },
   {
@@ -2365,17 +2360,17 @@
    "label_key": "consumer",
    "label_name": "消費ブランド",
    "group": "moat",
-   "close": 104.72,
-   "sma200_gap_pct": 2.9,
+   "close": 105.4,
+   "sma200_gap_pct": 3.6,
    "below_sma200": false,
    "rs": {
-    "spy63": 16.33,
-    "peer63": -4.57,
-    "spy126": 1.77,
-    "peer126": -7.86,
+    "spy63": 16.31,
+    "peer63": -3.72,
+    "spy126": 1.64,
+    "peer126": -7.09,
     "combo": "peer_broken",
     "combo_label": "対同業だけ崩れ",
-    "rsline_from_high_pct": -5.13,
+    "rsline_from_high_pct": -5.26,
     "peers": [
      "MCD",
      "COST",
@@ -2384,8 +2379,8 @@
    },
    "label_per": {
     "basis": "営業利益",
-    "mult": 32.3,
-    "floor": 26.0,
+    "mult": 32.6,
+    "floor": 26.2,
     "rel": 1.24,
     "position": 79.0,
     "state": "圏外",
@@ -2393,11 +2388,11 @@
     "single_peer": false,
     "decomposition": {
      "kind": "利益主導",
-     "mult_change_pct": -19.8,
-     "price_share": -5.2,
-     "profit_share": 103.9,
-     "shares_share": 1.2,
-     "price_change_pct": 1.1,
+     "mult_change_pct": -19.3,
+     "price_share": -8.3,
+     "profit_share": 107.1,
+     "shares_share": 1.3,
+     "price_change_pct": 1.8,
      "profit_change_pct": 25.9
     }
    },
@@ -2416,17 +2411,17 @@
    "label_key": "consumer",
    "label_name": "消費ブランド",
    "group": "moat",
-   "close": 283.91,
-   "sma200_gap_pct": 3.2,
+   "close": 284.84,
+   "sma200_gap_pct": 3.5,
    "below_sma200": false,
    "rs": {
-    "spy63": 24.22,
-    "peer63": 6.6,
-    "spy126": 4.28,
-    "peer126": -5.35,
+    "spy63": 23.87,
+    "peer63": 6.28,
+    "spy126": 3.84,
+    "peer126": -4.89,
     "combo": "both_hold",
     "combo_label": "両方保持",
-    "rsline_from_high_pct": -21.64,
+    "rsline_from_high_pct": -21.99,
     "peers": [
      "SBUX",
      "COST",
@@ -2435,16 +2430,16 @@
    },
    "label_per": {
     "basis": "営業利益",
-    "mult": 15.4,
-    "floor": 32.3,
+    "mult": 15.5,
+    "floor": 32.6,
     "rel": 0.48,
-    "position": 41.9,
+    "position": 41.5,
     "state": "50%未満で継続中",
     "last_filed": "2026-11-06",
     "single_peer": false,
     "decomposition": {
      "kind": "倍率低下なし",
-     "mult_change_pct": 0.2
+     "mult_change_pct": 0.5
     }
    },
    "history": {
