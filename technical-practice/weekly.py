@@ -178,14 +178,19 @@ def parse_factset_text(text: str) -> dict:
     # 比較用の過去平均も拾わない。「... growth rate for CY 2027 is 16.4%, which is above the 10-year average (annual)
     # earnings growth rate of 8.6%」の 8.6 を来年の予想として読んでいたため、average をまたがせない(2026-12-27修正)。
     gap = r"(?:(?!For |average).){0,200}?"
-    for per, g in re.findall(
-        r"For (Q[1-4] \d{4}|CY ?\d{4}),?" + gap + r"earnings growth (?:rate )?(?:of|for the S&P 500 is|is) " + _NUM + "%",
-        t, re.I,
+    period = r"(Q[1-4] \d{4}|CY ?\d{4}),?"
+    growth = r"earnings growth (?:rate )?(?:of|for the S&P 500 is|is) " + _NUM + "%"
+    # 指数全体の予想を述べる定型文(analysts are projecting など)を最優先で読む。見つからない期だけ、ゆるい形で補う。
+    # 先に出てきた順だけで選ぶと、特集記事の中の別の数字(過去平均や、一部の銘柄群の増益率)を拾うことがある。
+    for pat in (
+        r"For " + period + r" analysts are (?:projecting|predicting|expecting|calling for)" + gap + growth,
+        r"For " + period + gap + growth,
     ):
-        if per.upper().startswith("CY"):
-            out["years"].setdefault("CY" + per[-4:], float(g))
-        else:
-            out["quarters"].setdefault(per.upper(), float(g))
+        for per, g in re.findall(pat, t, re.I):
+            if per.upper().startswith("CY"):
+                out["years"].setdefault("CY" + per[-4:], float(g))
+            else:
+                out["quarters"].setdefault(per.upper(), float(g))
     return out
 
 

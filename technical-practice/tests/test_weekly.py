@@ -137,6 +137,9 @@ def test_parse_factset_text_ignores_historical_average_growth():
         "For CY 2027, analysts are projecting earnings growth of 16.4% and revenue growth of 9.9%."
     )
     assert wk.parse_factset_text(text)["years"] == {"CY2027": 16.4}
+    # 特集記事の中の一部の銘柄群の増益率が先に出てきても、指数全体の定型文を優先する
+    topic = "For CY 2027, the other 493 companies are expected to report earnings growth of 14.0%. "
+    assert wk.parse_factset_text(topic + text)["years"] == {"CY2027": 16.4}
 
 
 def test_year_series_uses_next_calendar_year_only():
