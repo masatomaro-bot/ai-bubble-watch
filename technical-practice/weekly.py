@@ -175,7 +175,9 @@ def parse_factset_text(text: str) -> dict:
     #   "For Q4 2026, the estimated (year-over-year) earnings growth rate for the S&P 500 is 28.4%"
     # PDFの段組みで文の途中に別の文字列が挟まることがあるため、「For 期」から増益率までの間は
     # 次の「For 」が出てこない範囲(200字まで)を許す。売上(revenue)の伸び率を拾わないよう earnings を必須にする。
-    gap = r"(?:(?!For ).){0,200}?"
+    # 比較用の過去平均も拾わない。「... growth rate for CY 2027 is 16.4%, which is above the 10-year average (annual)
+    # earnings growth rate of 8.6%」の 8.6 を来年の予想として読んでいたため、average をまたがせない(2026-12-27修正)。
+    gap = r"(?:(?!For |average).){0,200}?"
     for per, g in re.findall(
         r"For (Q[1-4] \d{4}|CY ?\d{4}),?" + gap + r"earnings growth (?:rate )?(?:of|for the S&P 500 is|is) " + _NUM + "%",
         t, re.I,
@@ -201,7 +203,7 @@ def parse_coverage(p: dict) -> list[str]:
     return miss
 
 
-PARSER_VERSION = 2  # 解析方法を変えたら上げる。古い版で読んだ週はキャッシュにあっても取り直す
+PARSER_VERSION = 3  # 解析方法を変えたら上げる。古い版で読んだ週はキャッシュにあっても取り直す
 
 
 def _pdf_text(raw: bytes, max_pages: int = 40) -> str:
