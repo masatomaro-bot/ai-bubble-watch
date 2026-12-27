@@ -49,6 +49,5 @@ jobs:
             echo "[info] 週次JSONに変更なし"
           else
             git commit -m "週間ウォッチJSONを更新 ($(date -u +%Y-%m-%d))"
-            git pull --rebase origin main
             git push
           fi
