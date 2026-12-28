@@ -124,6 +124,7 @@ tr:last-child td{border-bottom:none;}
 <link rel="stylesheet" href="opportunity.css?v=20261031b">
 <link rel="stylesheet" href="jiai.css?v=20261107a">
 <link rel="stylesheet" href="portfolio.css?v=20261031b">
+<script src="market-days.js?v=20261228a"></script>
 <script src="jiai-ladder.js?v=20261031b" defer></script>
 <script src="stress-ladder.js?v=20261213b" defer></script>
 <script src="theme-leaders.js?v=20261031b" defer></script>
@@ -131,7 +132,7 @@ tr:last-child td{border-bottom:none;}
 <script src="issuer-profiles.js?v=20261031b" defer></script>
 <script src="watch-nav.js?v=20261220a" defer></script>
 <script src="opportunity-v3.js?v=20261220a" defer></script>
-<script src="portfolio.js?v=20261129a" defer></script>
+<script src="portfolio.js?v=20261228a" defer></script>
 <script src="weekly-watch.js?v=20261129a" defer></script>
 <script src="ledger.js?v=20261205a" defer></script>
 <script src="reading-order.js?v=20261205a" defer></script>
@@ -783,27 +784,15 @@ function fmtJst(d) {
   return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}`;
 }
 
-// 米国の平日ベースで、データ日が「今日の時点で手に入るはずの最新取引日」から何営業日遅れているか。
-// 祝日は考えないので、祝日明けは1日多めに出ることがある。
-function weekdaysBehind(dataDate) {
-  const nyToday = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date());
-  let d = new Date(dataDate + "T00:00:00Z");
-  const end = new Date(nyToday + "T00:00:00Z");
-  let n = 0;
-  while (d < end) {
-    d.setUTCDate(d.getUTCDate() + 1);
-    const wd = d.getUTCDay();
-    if (wd !== 0 && wd !== 6) n++;
-  }
-  return n;
-}
+// データ日が「今日の時点で手に入るはずの最新取引日」から何営業日遅れているか。米国の休場日は数えない(market-days.js)。
+const tradingDaysBehind = (dataDate) => window.MarketDays.usTradingDaysBehind(dataDate);
 
 function freshnessInfo(latest) {
   let updated = null, approx = false;
   if (latest.generated_at) updated = new Date(latest.generated_at);
   else if (latestLastModified) { updated = new Date(latestLastModified); approx = true; }
   if (updated && isNaN(updated)) updated = null;
-  const behind = weekdaysBehind(latest.date);
+  const behind = tradingDaysBehind(latest.date);
   // 日次ジョブは米国引け後に走るので、当日分が未反映(1営業日遅れ)は通常。2営業日以上で注意。
   const stale = behind >= 2;
   const updatedText = updated ? `${fmtJst(updated)}(日本時間)${approx ? "・配信時刻" : ""}` : "不明";
@@ -813,7 +802,7 @@ function freshnessInfo(latest) {
 function freshnessLine(latest) {
   const f = freshnessInfo(latest);
   const warn = f.stale
-    ? ` <span class="badge warn" style="margin-left:6px">更新が${f.behind}営業日止まっている可能性(祝日なら正常)</span>`
+    ? ` <span class="badge warn" style="margin-left:6px">更新が${f.behind}営業日止まっている可能性</span>`
     : "";
   return `<div class="sub" style="margin-bottom:var(--s3)">データ日: <span class="mono">${esc(latest.date)}</span>(米国市場の終値)／ 更新: <span class="mono">${esc(f.updatedText)}</span>${warn}</div>`;
 }
@@ -840,7 +829,7 @@ function jstText(iso) {
   const d = new Date(iso);
   return isNaN(d) ? String(iso) : `${fmtJst(d)}(日本時間)`;
 }
-window.WatchTime = { fmtJst, jstText, weekdaysBehind, setWatchMeta, freshnessInfo: (l) => freshnessInfo(l) };
+window.WatchTime = { fmtJst, jstText, setWatchMeta, freshnessInfo: (l) => freshnessInfo(l) };
 
 async function main() {
   const latest = await fetchLatestWithMeta("data/history/latest.json");
