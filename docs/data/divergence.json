@@ -6,19 +6,13 @@
  },
  "items": {
   "NVDA": {
-   "date": "2026-12-24",
+   "date": "2026-12-28",
    "inverse_days": 0,
    "firm_days": 3,
-   "rel10_pct": 2.4,
+   "rel10_pct": 4.2,
    "judge": "底堅い",
    "inverse_dates": [],
    "days": [
-    {
-     "ret_pct": 0.8,
-     "bench_ret_pct": 4.76,
-     "flag": "",
-     "date": "2026-11-27"
-    },
     {
      "ret_pct": 1.37,
      "bench_ret_pct": 2.86,
@@ -132,26 +126,24 @@
      "bench_ret_pct": -0.96,
      "flag": "底堅い",
      "date": "2026-12-24"
+    },
+    {
+     "ret_pct": 0.01,
+     "bench_ret_pct": 0.6,
+     "flag": "",
+     "date": "2026-12-28"
     }
    ],
    "bench": "SOXX"
   },
   "MSFT": {
-   "date": "2026-12-24",
-   "inverse_days": 1,
+   "date": "2026-12-28",
+   "inverse_days": 0,
    "firm_days": 1,
-   "rel10_pct": -2.0,
+   "rel10_pct": -0.7,
    "judge": "平常",
-   "inverse_dates": [
-    "2026-12-11"
-   ],
+   "inverse_dates": [],
    "days": [
-    {
-     "ret_pct": 0.6,
-     "bench_ret_pct": 2.69,
-     "flag": "",
-     "date": "2026-11-27"
-    },
     {
      "ret_pct": -1.15,
      "bench_ret_pct": 1.1,
@@ -265,27 +257,26 @@
      "bench_ret_pct": 0.53,
      "flag": "",
      "date": "2026-12-24"
+    },
+    {
+     "ret_pct": -0.62,
+     "bench_ret_pct": -0.32,
+     "flag": "",
+     "date": "2026-12-28"
     }
    ],
    "bench": "QQQ"
   },
   "GOOGL": {
-   "date": "2026-12-24",
-   "inverse_days": 2,
+   "date": "2026-12-28",
+   "inverse_days": 1,
    "firm_days": 0,
-   "rel10_pct": -0.1,
+   "rel10_pct": 1.7,
    "judge": "平常",
    "inverse_dates": [
-    "2026-12-11",
     "2026-12-23"
    ],
    "days": [
-    {
-     "ret_pct": 0.68,
-     "bench_ret_pct": 2.69,
-     "flag": "",
-     "date": "2026-11-27"
-    },
     {
      "ret_pct": 7.35,
      "bench_ret_pct": 1.1,
@@ -399,24 +390,24 @@
      "bench_ret_pct": 0.53,
      "flag": "",
      "date": "2026-12-24"
+    },
+    {
+     "ret_pct": -0.94,
+     "bench_ret_pct": -0.32,
+     "flag": "",
+     "date": "2026-12-28"
     }
    ],
    "bench": "QQQ"
   },
   "NFLX": {
-   "date": "2026-12-24",
+   "date": "2026-12-28",
    "inverse_days": 0,
    "firm_days": 1,
-   "rel10_pct": 1.4,
+   "rel10_pct": -1.7,
    "judge": "平常",
    "inverse_dates": [],
    "days": [
-    {
-     "ret_pct": 2.56,
-     "bench_ret_pct": 2.69,
-     "flag": "",
-     "date": "2026-11-27"
-    },
     {
      "ret_pct": 1.07,
      "bench_ret_pct": 1.1,
@@ -530,26 +521,24 @@
      "bench_ret_pct": 0.53,
      "flag": "",
      "date": "2026-12-24"
+    },
+    {
+     "ret_pct": -1.51,
+     "bench_ret_pct": -0.32,
+     "flag": "",
+     "date": "2026-12-28"
     }
    ],
    "bench": "QQQ"
   },
   "UBER": {
-   "date": "2026-12-24",
-   "inverse_days": 1,
+   "date": "2026-12-28",
+   "inverse_days": 0,
    "firm_days": 1,
-   "rel10_pct": -3.5,
+   "rel10_pct": -4.0,
    "judge": "注意",
-   "inverse_dates": [
-    "2026-12-11"
-   ],
+   "inverse_dates": [],
    "days": [
-    {
-     "ret_pct": 0.42,
-     "bench_ret_pct": 1.62,
-     "flag": "",
-     "date": "2026-11-27"
-    },
     {
      "ret_pct": -1.19,
      "bench_ret_pct": 0.63,
@@ -663,26 +652,24 @@
      "bench_ret_pct": 0.79,
      "flag": "",
      "date": "2026-12-24"
+    },
+    {
+     "ret_pct": -1.31,
+     "bench_ret_pct": -0.22,
+     "flag": "",
+     "date": "2026-12-28"
     }
    ],
    "bench": "SPY"
   },
   "MA": {
-   "date": "2026-12-24",
-   "inverse_days": 1,
+   "date": "2026-12-28",
+   "inverse_days": 0,
    "firm_days": 1,
-   "rel10_pct": -2.1,
+   "rel10_pct": -1.8,
    "judge": "平常",
-   "inverse_dates": [
-    "2026-12-11"
-   ],
+   "inverse_dates": [],
    "days": [
-    {
-     "ret_pct": 1.06,
-     "bench_ret_pct": 1.62,
-     "flag": "",
-     "date": "2026-11-27"
-    },
     {
      "ret_pct": -0.48,
      "bench_ret_pct": 0.63,
@@ -796,24 +783,24 @@
      "bench_ret_pct": 0.79,
      "flag": "",
      "date": "2026-12-24"
+    },
+    {
+     "ret_pct": -0.51,
+     "bench_ret_pct": -0.22,
+     "flag": "",
+     "date": "2026-12-28"
     }
    ],
    "bench": "SPY"
   },
   "ALC": {
-   "date": "2026-12-24",
+   "date": "2026-12-28",
    "inverse_days": 0,
    "firm_days": 1,
-   "rel10_pct": 3.4,
+   "rel10_pct": 1.5,
    "judge": "平常",
    "inverse_dates": [],
    "days": [
-    {
-     "ret_pct": 0.8,
-     "bench_ret_pct": 1.62,
-     "flag": "",
-     "date": "2026-11-27"
-    },
     {
      "ret_pct": -3.08,
      "bench_ret_pct": 0.63,
@@ -927,12 +914,18 @@
      "bench_ret_pct": 0.79,
      "flag": "",
      "date": "2026-12-24"
+    },
+    {
+     "ret_pct": -0.23,
+     "bench_ret_pct": -0.22,
+     "flag": "",
+     "date": "2026-12-28"
     }
    ],
    "bench": "SPY"
   }
  },
  "errors": {},
- "asof": "2026-12-24",
- "updated_at": "2026-12-26T02:26Z"
+ "asof": "2026-12-28",
+ "updated_at": "2026-12-28T22:54Z"
 }
