@@ -161,8 +161,9 @@
     return `<span class="badge ${cls}">${esc(m.judge)}</span> <span class="mono">${m.ret_pct > 0 ? '+' : ''}${esc(m.ret_pct)}%</span>
       <div class="sub">うち個別 ${m.resid_pct > 0 ? '+' : ''}${esc(m.resid_pct)}%（${esc(m.bench)} ${m.bench_ret_pct > 0 ? '+' : ''}${esc(m.bench_ret_pct)}% × β${esc(m.beta)}）・${esc(m.date)}</div>`;
   }
+  const isPast = (date) => (window.MarketDays ? window.MarketDays.isPast(date) : false);
   function nextEvent(mp) {
-    const ev = (mp.events || [])[0];
+    const ev = (mp.events || []).find((e) => !isPast(e.date));
     return ev ? `${esc(ev.date)} ${esc(ev.label)}${ev.confirmed ? '' : '<span class="sub">（未確認）</span>'}` : '-';
   }
   function mapSection(hs) {
@@ -184,7 +185,7 @@
         <div><b>差が埋まる条件</b><ul class="pf-notes">${li(mp.close_if)}</ul></div>
         <div><b>壊れる条件</b><ul class="pf-notes">${li(mp.break_if)}</ul></div>
         ${mp.note ? `<div class="sub">${esc(mp.note)}</div>` : ''}
-        <div><b>日程</b><ul class="pf-notes">${(mp.events || []).map((e) => `<li><span class="mono">${esc(e.date)}</span> ${esc(e.label)}${e.confirmed ? '' : '（未確認）'}</li>`).join('')}</ul></div>
+        <div><b>日程</b><ul class="pf-notes">${(mp.events || []).map((e) => `<li><span class="mono">${esc(e.date)}</span> ${esc(e.label)}${isPast(e.date) ? '（済）' : e.confirmed ? '' : '（未確認）'}</li>`).join('')}</ul></div>
         <div class="sub">地図の確認日：${esc(mp.as_of || '-')}</div>
       </div></details>`;
     }).join('');
@@ -221,9 +222,14 @@
     const groups = priceDateGroups(d.holdings || []);
     const dates = groups.map((x) => `<span class="mono">${esc(x.date)}</span>（${x.tickers.map(esc).join('・')}）`).join(' ／ ');
     const upd = WT ? WT.jstText(d.updated_at) : esc(d.updated_at || '不明');
-    const oldest = groups.length ? groups[0].date : null;
-    const behind = WT && oldest && oldest !== '不明' ? WT.weekdaysBehind(oldest) : 0;
-    const warn = behind >= 2 ? ` <span class="badge warn">株価が${behind}営業日前のまま（祝日なら正常）</span>` : '';
+    // 米国株は休場日を除いて2営業日以上、香港・中国株は現地の休場日を持っていないので平日3日以上で注意を出す。
+    const MD = window.MarketDays;
+    const oldestOf = (hs) => hs.map((h) => h.price_date).filter(Boolean).sort()[0];
+    const usOld = oldestOf((d.holdings || []).filter((h) => h.currency === 'USD'));
+    const asOld = oldestOf((d.holdings || []).filter((h) => h.currency !== 'USD'));
+    const usN = MD && usOld ? MD.usTradingDaysBehind(usOld) : 0, asN = MD && asOld ? MD.weekdaysBehind(asOld) : 0;
+    const warn = (usN >= 2 ? ` <span class="badge warn">米国株の株価が${usN}営業日前のまま</span>` : '')
+      + (asN >= 3 ? ` <span class="badge warn">香港・中国株の株価が平日${asN}日前のまま（現地の休場なら正常）</span>` : '');
     if (WT) WT.setWatchMeta('portfolio', `ポートフォリオ 株価: ${groups.map((x) => x.date).join('・')} 終値 ／ 更新: ${upd}`);
     return `<div class="sub" style="margin-top:6px"><b>株価の日付（終値）</b>：${dates}${warn}</div>
         <div class="sub"><b>更新</b>：${esc(upd)}（毎営業日に自動更新。株価が前回から変わらなかった日は時刻も前回のまま）</div>`;
