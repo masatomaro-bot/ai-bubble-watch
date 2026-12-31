@@ -168,7 +168,7 @@ function cell(it) {
   const s = stOf(it);
   const g = GUIDE[it.key] || {};
   return `<div class="sl-cell">
-    <div class="sl-head"><span class="sl-name">${esc(it.label)}</span><span>${it.near ? '<span class="sl-badge sl-near" title="悪化線までの距離が、直近10日の変化幅より小さい">接近</span> ' : ''}<span class="sl-badge" style="color:${s.color};background:${s.bg};border-color:${s.color}">${esc(s.short)}</span></span></div>
+    <div class="sl-head"><span class="sl-name">${esc(it.label)}</span><span>${it.near ? '<span class="sl-badge sl-near" title="悪化線までの距離が、直近10日の変化幅か、ふだんの1日の動きより小さい">接近</span> ' : ''}<span class="sl-badge" style="color:${s.color};background:${s.bg};border-color:${s.color}">${esc(s.short)}</span></span></div>
     ${it.status === 'na' && it.dir !== 'info' ? `<div class="sub">${esc(it.error || 'データなし')}。次回の日次更新で再取得します。</div>` : chartFor(it)}
     <div class="sl-state" style="border-color:${s.color}">${esc(s.label)}${it.status === 'na' && it.dir !== 'info' ? '' : stateLine(it)}</div>
     ${checkLine(it.check)}
@@ -201,7 +201,7 @@ function summaryBlock(d) {
     <div class="sl-gchips">${groups}</div>
     ${s.watch ? `<div class="sl-watch sl-watch-${s.watch === '毎朝' ? 'daily' : 'weekly'}"><b>今の見る頻度：${esc(s.watch)}</b><span class="sub">${s.watch === '毎朝' ? '　悪化線の外か、悪化線に接近している指標がある。離れるまでは毎朝(5分の読み順)。' : '　どの指標も悪化線から離れている。週末に1回で十分。'}</span></div>` : ''}
     ${(s.break || []).length ? `<div class="sub" style="margin-top:6px"><b style="color:var(--err)">悪化線の外：</b>${esc(s.break.map(name).join('、'))}</div>` : ''}
-    ${(s.near || []).length ? `<div class="sub" style="margin-top:4px"><b style="color:var(--warn)">接近(10日分の動きで悪化線に届く距離)：</b>${esc(s.near.map(name).join('、'))}</div>` : ''}
+    ${(s.near || []).length ? `<div class="sub" style="margin-top:4px"><b style="color:var(--warn)">接近(10日分の動き、またはふだんの1日の動きで悪化線に届く距離)：</b>${esc(s.near.map(name).join('、'))}</div>` : ''}
     ${changesLine(d, name)}
     ${(d.reads || []).length ? `<div class="macro-link" style="margin-top:var(--s3)"><b>指標どうしの突き合わせ：</b><ul style="margin:4px 0 0 18px;padding:0">${d.reads.map((r) => `<li>${esc(r)}</li>`).join('')}</ul></div>` : ''}
   </div>`;

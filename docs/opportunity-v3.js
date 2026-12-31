@@ -43,6 +43,7 @@ function regimeCard(d) {
       <span class="badge ${t.falling ? 'ok' : 'warn'}">金利 ${t.falling ? '低下' : '上昇'}：10年債 ${num(t.tnx, 2)}%（50日線 ${num(t.sma50, 2)}%、差 ${signed(t.gap_pt, 2)}）</span>
     </div>
     ${(t.gap_pt !== undefined && Math.abs(t.gap_pt) < 0.05) || (c.gap_pct !== undefined && Math.abs(c.gap_pct) < 0.5) ? `<div class="sub" style="margin-bottom:6px;color:var(--warn)">${Math.abs(t.gap_pt) < 0.05 ? '金利が50日線のすぐそば（差0.05ポイント未満）。局面が「信用崩れ×金利上昇」に変わりやすい。' : ''}${Math.abs(c.gap_pct) < 0.5 ? '信用が200日線のすぐそば（差0.5%未満）。局面が「信用健全」に変わりやすい。' : ''}</div>` : ''}
+    <div class="sub" style="margin-bottom:6px">ここの「信用崩れ」は、検証した買い条件の区分（HYG÷IEFが200日線の下）。今日の信用が悪くなったかどうかは、地合いウォッチの「1段目の中身」で読む。</div>
     <div class="sub">この局面になった日 ${esc(r.since || '-')} ／ データ日 ${esc(d.date || '-')}（米国市場の終値）／ 作成 ${esc(d.generated_at || '-')}</div>
   </div>`;
 }
@@ -98,6 +99,7 @@ function tableCard(d, story) {
       <thead><tr><th>銘柄</th><th>グループ</th><th class="num">200日線から</th><th class="num">RS 対SPY / 対同業（63日・pt）</th><th>RSの組み合わせ</th><th class="num">レッテルPERの位置（直近5年）</th><th>安さの理由（6か月）</th><th>過去の読み</th><th class="num">過去12か月の対SPY差</th><th>物語の判定（マサト）</th></tr></thead>
       <tbody>${rows.map((r) => rowHtml(r, story)).join('')}</tbody>
     </table></div>
+    <div class="sub" style="margin-top:8px"><b>レッテルPERの位置</b>＝同業と比べた倍率が、過去5年のどこか（0%＝同業に比べて最も安い）。ポートフォリオウォッチの「位置」は自分の過去のPERとの比較なので、同じ銘柄でも値が違う。</div>
     <div class="sub" style="margin-top:8px">色の付いた行＝200日線の下、またはレッテルPERが下位20%（合図A）。「過去の読み」と「過去12か月の対SPY差」は、過去にこの欄で200日線割れ・合図Aが出た日に買った場合の傾向で、今日の売買の指示ではない。安さの理由が「利益主導」（利益が伸びたのに株価がついてこない）のときは、過去に戻りが鈍かった。${esc(d.deep_rs_note || '')}</div>
   </div>`;
 }

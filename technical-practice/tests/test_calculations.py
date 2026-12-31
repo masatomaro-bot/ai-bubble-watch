@@ -32,7 +32,6 @@ from market_climate import (
     compute_trend_state,
     combine_trend_states,
     select_market_leaders,
-    select_story_candidates,
     compute_stress_gauges,
     compute_warning_flags,
 )
@@ -864,31 +863,6 @@ def test_select_market_leaders_backfills_when_top_candidates_filtered_out():
     assert tickers == ["GOOD1", "GOOD2", "GOOD3"]
 
 
-def test_story_candidates_require_market_excess_and_volume_surge():
-    dates = pd.bdate_range("2026-08-01", periods=30)
-    benchmark = pd.Series(np.full(30, 100.0), index=dates)
-    strong = make_price_df(
-        [100.0] * 29 + [104.0],
-        volumes=[1_000_000.0] * 29 + [2_000_000.0],
-        start="2026-08-01",
-    )
-    price_only = make_price_df(
-        [100.0] * 29 + [104.0],
-        volumes=[1_000_000.0] * 30,
-        start="2026-08-01",
-    )
-    result = select_story_candidates(
-        {"STRONG": strong, "PRICEONLY": price_only},
-        {"STRONG": 95.0, "PRICEONLY": 96.0},
-        benchmark,
-        dates[-1].date().isoformat(),
-    )
-    assert [row["ticker"] for row in result] == ["STRONG"]
-    assert result[0]["market_excess_pct"] == 4.0
-    assert result[0]["volume_ratio_20d"] == 2.0
-    assert result[0]["cause_status"] == "未確認"
-
-
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-v"]))
 
@@ -948,16 +922,6 @@ def test_nasdaqtrader_parser_drops_funds_preferreds_and_notes():
         "File Creation Time: 1025202600:00|||||||",
     ])
     assert _parse_nasdaq_listed_txt(raw, "ACT Symbol", "ETF", "Test Issue") == ["FRT", "CAT"]
-
-
-def test_compute_rs_line_detects_new_high():
-    idx = pd.bdate_range("2024-01-01", periods=300)
-    bench = pd.Series(np.linspace(100, 110, 300), index=idx)
-    strong = pd.Series(np.linspace(50, 100, 300), index=idx)
-    out = mc.compute_rs_line(strong, bench)
-    assert out["rs_line_new_high_52w"] is True and out["rs_line_pct_below_high"] == 0.0
-    weak = pd.Series(np.linspace(100, 60, 300), index=idx)
-    assert mc.compute_rs_line(weak, bench)["rs_line_new_high_52w"] is False
 
 
 def _daily_ohlc(closes):
@@ -1070,3 +1034,13 @@ def test_compute_stress_gauges_vix_avg_catches_respike_after_spike():
     assert result["vix"]["change_10d"] == pytest.approx(-5.0)
     assert result["vix"]["avg_10d"] == pytest.approx(16.9)
     assert result["vix"]["level"] > result["vix"]["avg_10d"]
+
+
+def test_oil_zero_ohl_is_treated_as_missing():
+    """Yahooが直近日の始値・高値・安値を0で返しても、チャートに0を渡さない(2026-12-30のBZ=F)。"""
+    import macro
+    df = _daily_ohlc(np.linspace(80, 90, 260))
+    df.iloc[-1, [df.columns.get_loc(c) for c in ("Open", "High", "Low")]] = 0.0
+    ch = macro.build_oil(lambda tickers, period: {"BZ=F": df})["brent"]["chart"]
+    assert ch["o"][-1] is None and ch["h"][-1] is None and ch["l"][-1] is None
+    assert ch["c"][-1] == 90.0 and ch["l"][-2] > 0

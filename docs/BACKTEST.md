@@ -1,5 +1,7 @@
 # VCPバックテストエンジン
 
+> 2026-12-31 追記：この文書に出てくる `pipeline/` は、すでにこのリポジトリにない旧パイプライン。
+
 O'Neil/Minervini式VCPブレイクアウトのルールを過去データで検証し、勝率・期待値・
 最大ドローダウン・連敗分布を数値化するための研究用ツール(`backtest/` 配下)。
 日次でGoogle Sheetsに書き込む本番パイプライン(`pipeline/`, [docs/PIPELINE.md](PIPELINE.md))

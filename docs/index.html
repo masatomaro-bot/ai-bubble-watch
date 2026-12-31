@@ -70,10 +70,6 @@ a{color:var(--pri);}
 .dot{display:inline-block;width:8px;height:8px;border-radius:999px;margin-right:5px;vertical-align:middle;}
 
 table{width:100%;border-collapse:collapse;font-size:12.5px;}
-.reading-order .ro-row{display:flex;gap:10px;align-items:baseline;padding:5px 0;border-top:1px solid var(--div);color:inherit;text-decoration:none}
-.reading-order .ro-row:first-of-type{border-top:none}
-.reading-order .ro-row .badge{flex:0 0 auto;min-width:96px;text-align:center}
-.reading-order .ro-text{font-size:12.5px;line-height:1.5}
 th{text-align:left;color:var(--faint);font-weight:600;font-size:10.5px;padding-bottom:8px;border-bottom:1px solid var(--div);}
 td{padding:8px 0;border-bottom:1px solid var(--off);}
 td.num{text-align:right;font-family:var(--mono);}
@@ -117,35 +113,32 @@ tr:last-child td{border-bottom:none;}
 .guide-current{margin-top:10px;padding:10px;border-left:3px solid var(--pri);background:var(--surf);border-radius:0 6px 6px 0;}
 .guide-caution{margin-top:10px;color:var(--muted);font-size:11px;}
 @media(max-width:600px){.guide-grid{grid-template-columns:1fr}.guide summary{padding:11px 10px}}
+.idx-state{background:var(--off);border-radius:var(--r-md);padding:var(--s4);min-width:0}.idx-state .stat{background:var(--surf)}.idx-state .stat-row{margin-bottom:var(--s2)}
 .mini-trend{margin-top:9px;min-height:54px;max-width:260px}
 .mini-trend-caption{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:10px;margin-top:3px;font-variant-numeric:tabular-nums}
 .stat{min-width:0}
 </style>
 <link rel="stylesheet" href="opportunity.css?v=20261031b">
-<link rel="stylesheet" href="jiai.css?v=20261107a">
+<link rel="stylesheet" href="jiai.css?v=20261231a">
 <link rel="stylesheet" href="portfolio.css?v=20261031b">
 <script src="market-days.js?v=20261228a"></script>
-<script src="jiai-ladder.js?v=20261031b" defer></script>
-<script src="stress-ladder.js?v=20261213b" defer></script>
+<script src="jiai-ladder.js?v=20261231a" defer></script>
+<script src="stress-ladder.js?v=20261231a" defer></script>
 <script src="theme-leaders.js?v=20261031b" defer></script>
-<script src="macro-panel.js?v=20261031b" defer></script>
+<script src="macro-panel.js?v=20261231a" defer></script>
 <script src="issuer-profiles.js?v=20261031b" defer></script>
 <script src="watch-nav.js?v=20261220a" defer></script>
-<script src="opportunity-v3.js?v=20261220a" defer></script>
-<script src="portfolio.js?v=20261228a" defer></script>
-<script src="weekly-watch.js?v=20261129a" defer></script>
+<script src="opportunity-v3.js?v=20261231a" defer></script>
+<script src="portfolio.js?v=20261231a" defer></script>
+<script src="weekly-watch.js?v=20261231a" defer></script>
 <script src="ledger.js?v=20261205a" defer></script>
-<script src="reading-order.js?v=20261205a" defer></script>
+<script src="reading-order.js?v=20261231a" defer></script>
 </head>
 <body>
 
 <div class="topbar">
   <h1>地合いウォッチ</h1>
   <div class="topbar-right">
-    <a class="btn-link" href="https://docs.google.com/spreadsheets/d/1jxtZ8up5MpH1dLbW169lqAI880FUlIruDCmLQCWs4Nw/edit"
-       target="_blank" rel="noopener" title="銘柄別のウォッチリスト・ポートフォリオ管理と日次解説はこちら(Googleスプレッドシート、要ログイン)">
-      慈愛の観察台 v4 を開く ↗
-    </a>
     <div class="meta" id="topbar-meta">読み込み中...</div>
   </div>
 </div>
@@ -208,10 +201,8 @@ function trendCard(name, idx) {
   const t = idx.trend_state || {};
   const info = TREND_LABELS[t.state] || TREND_LABELS["不明"];
   return `
-    <div class="card">
-      <div class="card-title">${esc(name)}</div>
-      <div class="hero-state">${esc(info.label)}</div>
-      <span class="badge ${info.cls}">${esc(t.state || "不明")}</span>
+    <div class="idx-state">
+      <div class="card-title" style="margin-bottom:var(--s2)">${esc(name)} <span class="badge ${info.cls}">${esc(info.label)}</span></div>
       <div class="stat-row" style="margin-top:var(--s4)">
         <div class="stat"><div class="label">売り抜け日数</div><div class="value">${idx.distribution_days ?? "-"}</div></div>
         <div class="stat"><div class="label">失速日数</div><div class="value">${idx.stalling_days ?? "-"}</div></div>
@@ -247,9 +238,17 @@ function sectorTable(sectors) {
     </table>`;
 }
 
+// Market Leaders と トレンドテンプレート合格上位を1つの表にする(半分以上が同じ銘柄だったため。2026-12-31)
+function mergedLeaders(leaders, template) {
+  const pass = new Set((template || []).map((r) => r.ticker));
+  const map = new Map();
+  for (const r of [...(leaders || []), ...(template || [])]) if (!map.has(r.ticker)) map.set(r.ticker, { ...r, pass: pass.has(r.ticker) });
+  return [...map.values()].sort((a, b) => (b.rs_percentile ?? 0) - (a.rs_percentile ?? 0));
+}
+
 function leadersTable(leaders) {
-  const rows=(leaders||[]).map(row=>`<tr><td class="mono"><strong>${esc(row.ticker)}</strong></td><td class="num">${esc(row.rs_percentile??"-")}</td><td class="num" style="color:${pctColor(row.day_change_pct)}">${fmtPct(row.day_change_pct)}</td><td class="num" style="color:${pctColor(row.one_month_pct)}">${fmtPct(row.one_month_pct)}</td><td class="num" style="color:${pctColor(row.three_month_pct)}">${fmtPct(row.three_month_pct)}</td></tr>`).join("");
-  return rows?`<table><thead><tr><th>銘柄</th><th style="text-align:right">RS</th><th style="text-align:right">1D</th><th style="text-align:right">1M</th><th style="text-align:right">3M</th></tr></thead><tbody>${rows}</tbody></table>`:'<div class="sub">該当銘柄なし</div>';
+  const rows=(leaders||[]).map(row=>`<tr><td class="mono"><strong>${esc(row.ticker)}</strong></td><td>${row.pass ? '<span class="badge ok">合格</span>' : '<span class="sub">-</span>'}</td><td class="num">${esc(row.rs_percentile??"-")}</td><td class="num" style="color:${pctColor(row.day_change_pct)}">${fmtPct(row.day_change_pct)}</td><td class="num" style="color:${pctColor(row.one_month_pct)}">${fmtPct(row.one_month_pct)}</td><td class="num" style="color:${pctColor(row.three_month_pct)}">${fmtPct(row.three_month_pct)}</td></tr>`).join("");
+  return rows?`<table><thead><tr><th>銘柄</th><th>テンプレート8条件</th><th style="text-align:right">RS</th><th style="text-align:right">1D</th><th style="text-align:right">1M</th><th style="text-align:right">3M</th></tr></thead><tbody>${rows}</tbody></table>`:'<div class="sub">該当銘柄なし</div>';
 }
 
 function breadthAlignmentNote(d) {
@@ -259,25 +258,27 @@ function breadthAlignmentNote(d) {
   return `<div class="sub" style="margin-bottom:var(--s3)">${lag ? `<b style="color:var(--warn)">ブレッドスは${esc(a.as_of)}の断面</b>(${esc(d.date)}の終値がそろっていた銘柄が${esc(a.coverage_pct)}%未満相当だったため一日前でそろえた)` : `ブレッドスは${esc(a.as_of)}の断面`}。取得${esc(a.universe_total)}銘柄中${esc(a.used)}銘柄(普通株のみ。ファンド・優先株・上場債券などは除外)。</div>`;
 }
 
-function breadthSection(d) {
+function breadthSection(d, prevEntry) {
+  const pd = (prevEntry && prevEntry.data) || {};
+  const pe = pd.breadth_extended || {}, pt = pd.broad_universe_technicals || {};
   const ext = d.breadth_extended || {};
   const near = d.breadth_near_52w || {};
   const but = d.broad_universe_technicals || {};
   return `${breadthAlignmentNote(d)}
     <div class="stat-row">
       <div class="stat"><div class="label">母集団 (${esc(d.breadth_universe_source || "-")})</div><div class="value">${ext.universe_size ?? "-"}</div></div>
-      <div class="stat"><div class="label">新52週高値</div><div class="value" style="color:var(--ok)">${ext.new_52w_highs ?? "-"}</div><div class="mini-trend" data-mini-trend="new_highs"></div></div>
-      <div class="stat"><div class="label">新52週安値</div><div class="value" style="color:var(--err)">${ext.new_52w_lows ?? "-"}</div><div class="mini-trend" data-mini-trend="new_lows"></div></div>
-      <div class="stat"><div class="label">値上がり/値下がり</div><div class="value" style="font-size:15px">${ext.advancers ?? "-"} / ${ext.decliners ?? "-"}</div><div class="mini-trend" data-mini-trend="advance_decline"></div></div>
+      <div class="stat"><div class="label">新52週高値</div><div class="value" style="color:var(--ok)">${ext.new_52w_highs ?? "-"}</div>${deltaHtml(ext.new_52w_highs, pe.new_52w_highs)}<div class="mini-trend" data-mini-trend="new_highs"></div></div>
+      <div class="stat"><div class="label">新52週安値</div><div class="value" style="color:var(--err)">${ext.new_52w_lows ?? "-"}</div>${deltaHtml(ext.new_52w_lows, pe.new_52w_lows, { higherIsGood: false })}<div class="mini-trend" data-mini-trend="new_lows"></div></div>
+      <div class="stat"><div class="label">値上がり/値下がり</div><div class="value" style="font-size:15px">${ext.advancers ?? "-"} / ${ext.decliners ?? "-"}</div>${deltaHtml(ext.advancers, pe.advancers)}<div class="mini-trend" data-mini-trend="advance_decline"></div></div>
     </div>
     <div class="stat-row">
-      <div class="stat"><div class="label">出来高ブレッド</div><div class="value">${ext.up_volume_pct ?? "-"}%</div><div class="mini-trend" data-mini-trend="up_volume"></div></div>
-      <div class="stat"><div class="label">累積A/Dライン</div><div class="value">${d.cumulative_ad_line ?? "-"}</div><div class="mini-trend" data-mini-trend="ad_line"></div></div>
-      <div class="stat"><div class="label">50日線上比率</div><div class="value">${but.pct_above_50dma ?? "-"}%</div><div class="mini-trend" data-mini-trend="above_50"></div></div>
-      <div class="stat"><div class="label">200日線上比率</div><div class="value">${but.pct_above_200dma ?? "-"}%</div><div class="mini-trend" data-mini-trend="above_200"></div></div>
+      <div class="stat"><div class="label">出来高ブレッド</div><div class="value">${ext.up_volume_pct ?? "-"}%</div>${deltaHtml(ext.up_volume_pct, pe.up_volume_pct, { decimals: 1, suffix: "pt" })}<div class="mini-trend" data-mini-trend="up_volume"></div></div>
+      <div class="stat"><div class="label">累積A/Dライン</div><div class="value">${d.cumulative_ad_line ?? "-"}</div>${deltaHtml(d.cumulative_ad_line, pd.cumulative_ad_line)}</div>
+      <div class="stat"><div class="label">50日線上比率</div><div class="value">${but.pct_above_50dma ?? "-"}%</div>${deltaHtml(but.pct_above_50dma, pt.pct_above_50dma, { decimals: 1, suffix: "pt" })}</div>
+      <div class="stat"><div class="label">200日線上比率</div><div class="value">${but.pct_above_200dma ?? "-"}%</div>${deltaHtml(but.pct_above_200dma, pt.pct_above_200dma, { decimals: 1, suffix: "pt" })}<div class="mini-trend" data-mini-trend="above_200"></div></div>
     </div>
     <div class="stat-row">
-      <div class="stat"><div class="label">トレンドテンプレート合格率</div><div class="value">${but.trend_template_pass_rate_pct ?? "-"}%</div>
+      <div class="stat"><div class="label">トレンドテンプレート合格率</div><div class="value">${but.trend_template_pass_rate_pct ?? "-"}%</div>${deltaHtml(but.trend_template_pass_rate_pct, pt.trend_template_pass_rate_pct, { decimals: 1, suffix: "pt" })}
         <div class="sub">${but.trend_template_pass_count ?? "-"}銘柄が8条件合格</div><div class="mini-trend" data-mini-trend="template_pass"></div></div>
       <div class="stat"><div class="label">52週高値圏/安値圏(2%以内)</div><div class="value" style="font-size:15px">${near.near_high_pct ?? "-"}% / ${near.near_low_pct ?? "-"}%</div><div class="mini-trend" data-mini-trend="near_high"></div></div>
     </div>`;
@@ -285,9 +286,7 @@ function breadthSection(d) {
 
 function stressGaugesSection(gauges) {
   if (!gauges) return `<div class="sub">データなし</div>`;
-  const vix = gauges.vix || {};
   const rows = [
-    ["credit_hyg_ief", "HYG/IEF(信用選好)"],
     ["breadth_rsp_spy", "RSP/SPY(値がさ株への集中度)"],
     ["risk_appetite_iwm_spy", "IWM/SPY(小型株選好)"],
     ["semis_soxx_spy", "SOXX/SPY(半導体選好)"],
@@ -302,11 +301,6 @@ function stressGaugesSection(gauges) {
   }).join("");
   return `
     <div class="stat-row">
-      <div class="stat">
-        <div class="label">VIX(恐怖指数)</div>
-        <div class="value">${vix.level ?? "-"}</div>
-        <div class="delta mono" style="color:${pctColor(vix.change_10d)}">${vix.change_10d != null ? (vix.change_10d > 0 ? "+" : "") + vix.change_10d : "-"}(10営業日)</div><div class="mini-trend" data-mini-trend="vix"></div>
-      </div>
       ${rows}
     </div>
     <div class="sub" style="margin-top:var(--s3)">
@@ -348,31 +342,25 @@ function marketStateGuide(latest) {
 
 function stressGuide(gauges) {
   gauges = gauges || {};
-  const vix = (gauges.vix || {}).level;
-  const credit = (gauges.credit_hyg_ief || {}).change_10d_pct;
   const small = (gauges.risk_appetite_iwm_spy || {}).change_10d_pct;
   const semis = (gauges.semis_soxx_spy || {}).change_10d_pct;
-  const vixRead = vix == null ? "未取得" : vix >= 30 ? "強い恐怖" : vix >= 20 ? "警戒域" : "平常圏";
   const dir = (v, up, down) => v == null ? "未取得" : v > 0 ? up : v < 0 ? down : "横ばい";
-  return guidePanel("VIX・信用・集中度・小型株・半導体の読み方", `
+  return guidePanel("集中度・小型株・半導体の読み方", `
     <div class="guide-grid">
-      <div class="guide-item"><strong>VIX</strong>市場が織り込む短期変動です。急上昇は恐怖の拡大、低下は落ち着きを示します。低いだけで安全とは限りません。</div>
-      <div class="guide-item"><strong>HYG/IEF</strong>低格付け社債と米国債の比率です。上昇は信用リスクを取る動き、低下は安全資産への逃避を示します。</div>
       <div class="guide-item"><strong>RSP/SPY</strong>均等加重S&P500と時価総額加重S&P500の比率です。低下は大型株だけに上昇が集中している可能性を示します。</div>
       <div class="guide-item"><strong>IWM/SPY</strong>小型株対大型株です。上昇はリスク選好の広がり、低下は大型株偏重を示します。</div>
       <div class="guide-item"><strong>SOXX/SPY</strong>半導体対市場全体です。上昇はAI・半導体が主導、低下は主導力の弱まりを示します。</div>
     </div>
-    <div class="guide-current"><strong>現在の読み方：</strong>VIXは${esc(vixRead)}。10営業日では信用が${esc(dir(credit,"改善","悪化"))}、小型株が${esc(dir(small,"優位化","劣後"))}、半導体が${esc(dir(semis,"優位化","劣後"))}しています。</div>
+    <div class="guide-current"><strong>現在の読み方：</strong>10営業日では小型株が${esc(dir(small,"優位化","劣後"))}、半導体が${esc(dir(semis,"優位化","劣後"))}しています。</div>
     <div class="guide-caution">単独で売買せず、複数指標が同方向へ動くか、価格内部のブレッドスと一致するかを確認します。</div>`);
 }
 
 function trendChartGuide() {
-  return guidePanel("4本の推移チャートをどう読むか", `
+  return guidePanel("3本の推移チャートをどう読むか", `
     <div class="guide-grid">
       <div class="guide-item"><strong>累積A/Dライン</strong>値上がり銘柄数−値下がり銘柄数の累積。指数上昇中に低下すれば、少数の大型株だけで支えている可能性があります。</div>
       <div class="guide-item"><strong>50日線上比率</strong>中期上昇トレンドにいる銘柄の割合。上昇は参加銘柄の拡大、低下は市場内部の弱まりです。</div>
       <div class="guide-item"><strong>新高値−新安値</strong>プラス拡大は強さの広がり、マイナス拡大は弱さの広がりを示します。</div>
-      <div class="guide-item"><strong>VIX水準</strong>急上昇は不安の高まり。価格指標が悪化する前後で跳ねていないかを見ます。</div>
     </div>
     <div class="guide-current"><strong>見る順番：</strong>傾き → 指数との逆行 → 1日だけでなく数日継続しているか。特に指数が高値圏なのにA/Dラインと50日線上比率が下がる状態を警戒します。</div>`);
 }
@@ -410,12 +398,12 @@ function breadthGuide(d) {
     <div class="guide-caution">母集団や取得元の影響を受けます。水準そのものより、数日〜数週間の方向と指数との逆行を重視します。</div>`);
 }
 
-function leadersGuide(isTemplate) {
-  return guidePanel(isTemplate ? "トレンドテンプレートとRSの読み方" : "Market LeadersとRSの読み方", `
+function leadersGuide() {
+  return guidePanel("RSとトレンドテンプレートの読み方", `
     <div class="guide-grid">
       <div class="guide-item"><strong>RS百分位</strong>過去約1年の値動きを市場内で順位化した値です。RS 90は市場の約90%より強い意味で、90%上昇した意味ではありません。</div>
       <div class="guide-item"><strong>1D / 1M / 3M</strong>強さが直近も継続しているかを確認します。3Mが強くても1Mが失速していれば勢いの変化を疑います。</div>
-      <div class="guide-item"><strong>${isTemplate ? "8条件合格" : "上位入り"}</strong>${isTemplate ? "価格が主要移動平均線より上など、上昇トレンドの形を満たす銘柄です。" : "母集団内で相対的に強い銘柄ですが、事業の質や割安さは判定していません。"}</div>
+      <div class="guide-item"><strong>8条件</strong>「合格」は、価格が主要移動平均線より上など、上昇トレンドの形がそろった銘柄です。「-」はRSだけが高い銘柄で、低位株の急騰が混ざりやすい。</div>
     </div>
     <div class="guide-current"><strong>使い方：</strong>これは調査の順番を決めるリストです。候補は企業同定、決算、売上・利益の成長、堀、上昇材料の持続性を機会ウォッチで確認してから残します。</div>
     <div class="guide-caution">RS上位＝買いではありません。低流動性銘柄、特殊証券、単発材料による急騰が混ざることがあります。</div>`);
@@ -441,29 +429,6 @@ function warningFlagsSection(flags) {
       崩れの前によく見られるとされる既知の乖離パターンを機械的に判定したものであり、
       下落を予測するものではない(点灯しても下落しないことも、点灯せずに下落することもある)。
       閾値は自前設計で有効性は未検証。売買判断の根拠にはしないでください。
-    </div>`;
-}
-
-function statDelta(label, curr, prev, opts) {
-  opts = opts || {};
-  const decimals = opts.decimals ?? 0;
-  const suffix = opts.suffix ?? "";
-  const higherIsGood = opts.higherIsGood; // undefined = 良し悪しを判定しない(中立色)
-  let deltaHtml = `<span class="sub">前日データなし</span>`;
-  if (curr !== null && curr !== undefined && prev !== null && prev !== undefined) {
-    const diff = Number((curr - prev).toFixed(decimals));
-    const sign = diff > 0 ? "+" : "";
-    let color = "var(--muted)";
-    if (higherIsGood !== undefined && diff !== 0) {
-      color = (diff > 0) === higherIsGood ? "var(--ok)" : "var(--err)";
-    }
-    deltaHtml = `<span class="mono" style="color:${color}">前日比 ${sign}${diff}${suffix}</span>`;
-  }
-  return `
-    <div class="stat">
-      <div class="label">${esc(label)}</div>
-      <div class="value">${curr ?? "-"}${curr !== null && curr !== undefined ? suffix : ""}</div>
-      <div class="delta">${deltaHtml}</div>
     </div>`;
 }
 
@@ -494,47 +459,27 @@ function sectorTempChanges(currSectors, prevSectors) {
   return `<div class="pill-row">${changed.join("")}</div>`;
 }
 
-function comparisonSection(latest, prevEntry) {
-  if (!prevEntry) {
-    return `
-      <div class="card">
-        <div class="card-title">前営業日との比較</div>
-        <div class="sub">比較対象となる前営業日のデータがまだありません(履歴が蓄積されるまでお待ちください)。</div>
-      </div>`;
-  }
+// 判定が前営業日から変わったときだけ「○○→○○」を出す。変わらなければ1行で済ませる。
+function stateChangeSection(latest, prevEntry) {
+  if (!prevEntry) return "";
   const prev = prevEntry.data;
-  const ext = latest.breadth_extended || {};
-  const prevExt = prev.breadth_extended || {};
-  const but = latest.broad_universe_technicals || {};
-  const prevBut = prev.broad_universe_technicals || {};
-  const nasdaqState = (latest.nasdaq || {}).trend_state || {};
-  const prevNasdaqState = (prev.nasdaq || {}).trend_state || {};
-  const sp500State = (latest.sp500 || {}).trend_state || {};
-  const prevSp500State = (prev.sp500 || {}).trend_state || {};
+  const st = (d, k) => ((d[k] || {}).trend_state || {}).state;
+  const rows = [
+    ["総合判定", latest.overall_trend_state, prev.overall_trend_state],
+    ["NASDAQ総合", st(latest, "nasdaq"), st(prev, "nasdaq")],
+    ["S&P500", st(latest, "sp500"), st(prev, "sp500")],
+  ].filter(([, c, p]) => p != null && c !== p);
+  if (!rows.length) return `<div class="sub" style="margin-top:var(--s2)">前営業日(${esc(prevEntry.date)})から判定の変化はありません。</div>`;
+  return `<div class="compare-stack" style="margin-top:var(--s3)">${rows.map(([n, c, p]) => stateChangeLine(n, c, p)).join("")}</div>`;
+}
 
-  return `
-    <div class="card">
-      <div class="card-title">前営業日(${esc(prevEntry.date)})との比較</div>
-      <div class="compare-stack">
-        ${stateChangeLine("総合判定", latest.overall_trend_state, prev.overall_trend_state)}
-        ${stateChangeLine("NASDAQ総合", nasdaqState.state, prevNasdaqState.state)}
-        ${stateChangeLine("S&P500", sp500State.state, prevSp500State.state)}
-      </div>
-      <div class="stat-row">
-        ${statDelta("新52週高値", ext.new_52w_highs, prevExt.new_52w_highs, { higherIsGood: true })}
-        ${statDelta("新52週安値", ext.new_52w_lows, prevExt.new_52w_lows, { higherIsGood: false })}
-        ${statDelta("値上がり銘柄", ext.advancers, prevExt.advancers, { higherIsGood: true })}
-        ${statDelta("値下がり銘柄", ext.decliners, prevExt.decliners, { higherIsGood: false })}
-      </div>
-      <div class="stat-row">
-        ${statDelta("出来高ブレッド", ext.up_volume_pct, prevExt.up_volume_pct, { decimals: 1, suffix: "%", higherIsGood: true })}
-        ${statDelta("50日線上比率", but.pct_above_50dma, prevBut.pct_above_50dma, { decimals: 1, suffix: "%", higherIsGood: true })}
-        ${statDelta("200日線上比率", but.pct_above_200dma, prevBut.pct_above_200dma, { decimals: 1, suffix: "%", higherIsGood: true })}
-        ${statDelta("トレンドテンプレート合格率", but.trend_template_pass_rate_pct, prevBut.trend_template_pass_rate_pct, { decimals: 1, suffix: "%", higherIsGood: true })}
-      </div>
-      <div class="card-title" style="margin-top:var(--s4)">セクター体温の変化</div>
-      ${sectorTempChanges(latest.sectors || {}, prev.sectors)}
-    </div>`;
+// 市場の幅の各カードに付ける前日比。良し悪しの色は higherIsGood の向きで付ける。
+function deltaHtml(curr, prev, opts) {
+  const o = opts || {};
+  if (curr == null || prev == null) return "";
+  const diff = Number((curr - prev).toFixed(o.decimals ?? 0));
+  const color = diff === 0 ? "var(--muted)" : (diff > 0) === (o.higherIsGood !== false) ? "var(--ok)" : "var(--err)";
+  return `<div class="delta mono" style="color:${color}">前日比 ${diff > 0 ? "+" : ""}${diff}${o.suffix || ""}</div>`;
 }
 
 function sparklineSvg(values, opts) {
@@ -600,13 +545,9 @@ function renderInlineHistoryCharts(history) {
     new_lows: d => d.breadth_extended?.new_52w_lows,
     advance_decline: d => (d.breadth_extended?.advancers != null && d.breadth_extended?.decliners != null) ? d.breadth_extended.advancers - d.breadth_extended.decliners : null,
     up_volume: d => d.breadth_extended?.up_volume_pct,
-    ad_line: d => d.cumulative_ad_line,
-    above_50: d => d.broad_universe_technicals?.pct_above_50dma,
     above_200: d => d.broad_universe_technicals?.pct_above_200dma,
     template_pass: d => d.broad_universe_technicals?.trend_template_pass_rate_pct,
     near_high: d => d.breadth_near_52w?.near_high_pct,
-    vix: d => d.stress_gauges?.vix?.level,
-    credit_hyg_ief: d => d.stress_gauges?.credit_hyg_ief?.ratio,
     breadth_rsp_spy: d => d.stress_gauges?.breadth_rsp_spy?.ratio,
     risk_appetite_iwm_spy: d => d.stress_gauges?.risk_appetite_iwm_spy?.ratio,
     semis_soxx_spy: d => d.stress_gauges?.semis_soxx_spy?.ratio
@@ -641,13 +582,11 @@ function trendSparklinesSection(history) {
     const ext = h.data.breadth_extended || {};
     return (ext.new_52w_highs != null && ext.new_52w_lows != null) ? ext.new_52w_highs - ext.new_52w_lows : null;
   });
-  const vix = history.map((h) => ((h.data.stress_gauges || {}).vix || {}).level ?? null);
 
   return `
     ${sparklineRow("累積A/Dライン", adLine, { color: "var(--pri)" })}
     ${sparklineRow("50日線上比率", pct50, { color: "var(--ok)", suffix: "%" })}
     ${sparklineRow("新高値 - 新安値(純増数)", netBreadth, { color: "var(--gold)" })}
-    ${sparklineRow("VIX水準", vix, { color: "var(--err)" })}
     <div class="sub" style="margin-top:var(--s2)">${history[0].date} 〜 ${history[history.length - 1].date}(取得できた範囲、最大30営業日)。指数は高値圏でも、これらが切り下がる「痩せ方」に注目する。</div>`;
 }
 
@@ -831,6 +770,18 @@ function jstText(iso) {
 }
 window.WatchTime = { fmtJst, jstText, setWatchMeta, freshnessInfo: (l) => freshnessInfo(l) };
 
+// 1段目「外側のストレス」の判定(数値版)を、同じ日付の日次データに付ける。
+// 信用の判定を画面の中で食い違わせないため、回復ラダーはこれを読む(2026-12-31)。
+let stressByDate = {};
+function attachStress(d) { if (d && stressByDate[d.date]) d.stress_summary = stressByDate[d.date]; return d; }
+async function loadStressSummaries() {
+  const [seed, st] = await Promise.all([tryFetchJson("data/stress_history_seed.json"), tryFetchJson("data/stress_ladder.json")]);
+  for (const r of seed || []) stressByDate[r.date] = r;
+  if (!st) return;
+  for (const r of st.history || []) stressByDate[r.date] = r;
+  if (st.date && st.summary) stressByDate[st.date] = st.summary;
+}
+
 async function main() {
   const latest = await fetchLatestWithMeta("data/history/latest.json");
   const content = document.getElementById("content");
@@ -846,6 +797,8 @@ async function main() {
     return;
   }
 
+  await loadStressSummaries();
+  attachStress(latest);
   window.watchLatest = latest;
   window.dispatchEvent(new Event("watch-data"));
   setWatchMeta("climate", `地合い データ日: ${latest.date} ／ 更新: ${freshnessInfo(latest).updatedText}`);
@@ -862,8 +815,12 @@ async function main() {
     <div class="card">
       <div class="card-title">本日の地合い(O'Neil/IBD式フォロースルー・デイ判定)</div>
       <div class="hero-state">${esc(overallInfo.label)}</div>
-      <span class="badge ${overallInfo.cls}">${esc(latest.overall_trend_state)}</span>
       <div class="sub" style="margin-top:var(--s2)">NASDAQ: ${esc((TREND_LABELS[latest.nasdaq?.trend_state?.state] || TREND_LABELS["不明"]).label)} ／ S&amp;P500: ${esc((TREND_LABELS[latest.sp500?.trend_state?.state] || TREND_LABELS["不明"]).label)}。片方でも上昇確認なら「圧力下」、両方とも調整なら「調整局面」。</div>
+      <div id="state-change"></div>
+      <div class="grid2" style="margin-top:var(--s4)">
+        ${trendCard("NASDAQ総合", latest.nasdaq || {})}
+        ${trendCard("S&P500", latest.sp500 || {})}
+      </div>
       ${marketStateGuide(latest)}
     </div>
 
@@ -885,26 +842,14 @@ async function main() {
       ${warningFlagsSection(latest.warning_flags)}
     </div>
 
-    <div id="comparison-section"><div class="card"><div class="sub">前営業日との比較を読み込み中...</div></div></div>
-
-    <div class="grid2">
-      ${trendCard("NASDAQ総合", latest.nasdaq || {})}
-      ${trendCard("S&P500", latest.sp500 || {})}
-    </div>
-
     <div class="card">
-      <div class="card-title">市場ストレス指標(株価内部だけでは見えない、相場の外側の変化)</div>
+      <div class="card-title">株の中の資金の偏り(大型か小型か、半導体か)</div>
       ${stressGaugesSection(latest.stress_gauges)}
+      <div class="sub">VIXと信用(HYG÷IEF)は、上の「1段目の中身」で読みます。</div>
       ${stressGuide(latest.stress_gauges)}
     </div>
 
     <div id="history-strip"></div>
-
-    <div class="card">
-      <div class="card-title">推移(指数が高値圏でも先に痩せていないか)</div>
-      <div id="trend-sparklines"><div class="sub">読み込み中...</div></div>
-      ${trendChartGuide()}
-    </div>
 
     <div class="grid2">
       <div class="card">
@@ -918,6 +863,8 @@ async function main() {
         </div>
         <div class="sub" style="margin-top:var(--s3)">体温は50日・200日線と市場比の状態、1D／1W／1Mは実際の騰落率です。短期反発と継続的な資金流入を分けて見ます。参考：体温の多数決は ${esc(regimeInfo.label)}(地合いの本判定ではありません)。</div>
         <div style="margin-top:var(--s4)">${sectorTable(latest.sectors || {})}</div>
+        <div class="card-title" style="margin-top:var(--s4)">前営業日からの体温の変化</div>
+        <div id="sector-temp-changes"><div class="sub">読み込み中...</div></div>
         ${sectorGuide()}
       </div>
       <div class="card">
@@ -946,24 +893,20 @@ async function main() {
 
     <div class="card">
       <div class="card-title">市場の幅(ブレッドス) — 母集団: ${esc(latest.breadth_universe_source || "-")}</div>
-      ${breadthSection(latest)}
+      <div id="breadth-stats">${breadthSection(latest, null)}</div>
+      <div class="card-title" style="margin-top:var(--s4)">推移(指数が高値圏でも先に痩せていないか)</div>
+      <div id="trend-sparklines"><div class="sub">読み込み中...</div></div>
       ${breadthGuide(latest)}
+      ${trendChartGuide()}
     </div>
 
     <div class="card">
-      <div class="card-title">Market Leaders(母集団内RS百分位ランキング上位)</div>
+      <div class="card-title">強い銘柄(RS上位と、トレンドテンプレート8条件の合格銘柄)</div>
       <div class="sub" style="margin-bottom:var(--s3)">地合い確認用の簡潔なランキングです。個別候補の調査・登録は機会ウォッチで行います。</div>
-      <div data-leader-list="market_leaders">${leadersTable(latest.market_leaders)}</div>
-      ${leadersGuide(false)}
+      <div data-leader-list="market_leaders">${leadersTable(mergedLeaders(latest.market_leaders, latest.trend_template_leaders))}</div>
+      ${leadersGuide()}
       <div class="card-title" style="margin-top:var(--s4)">新規リーダー</div>
       <div id="newcomer-leaders"><div class="sub">読み込み中...</div></div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">トレンドテンプレート合格銘柄のRS上位(O'Neil/Minervini式8条件通過銘柄)</div>
-      <div class="sub" style="margin-bottom:var(--s3)">地合い確認用の簡潔なランキングです。個別候補の調査・登録は機会ウォッチで行います。</div>
-      <div data-leader-list="trend_template_leaders">${leadersTable(latest.trend_template_leaders)}</div>
-      ${leadersGuide(true)}
     </div>
   `;
 
@@ -971,6 +914,7 @@ async function main() {
   if (window.StressLadder) StressLadder.mount(document.getElementById("stress-ladder-panel"));
 
   loadRecentHistory(latest.date, 30).then((history) => {
+    history.forEach((h) => attachStress(h.data));
     document.getElementById("history-strip").innerHTML = historyStrip(history);
     window.watchHistory = history;
     if (window.JiaiLadder) {
@@ -978,13 +922,15 @@ async function main() {
       document.getElementById("ladder-history").innerHTML = JiaiLadder.ladderHistory(history);
     }
     document.getElementById("trend-sparklines").innerHTML = trendSparklinesSection(history);
-    renderInlineHistoryCharts(history);
 
     // history は日付昇順。末尾が本日分のはずなので、その1つ前が「前営業日」。
     // (取得できたファイルのみが入っているので、休場日等は自動的に飛ばされる)
     const todayIdx = history.findIndex((h) => h.date === latest.date);
     const prevEntry = todayIdx > 0 ? history[todayIdx - 1] : null;
-    document.getElementById("comparison-section").innerHTML = comparisonSection(latest, prevEntry);
+    document.getElementById("state-change").innerHTML = stateChangeSection(latest, prevEntry);
+    document.getElementById("breadth-stats").innerHTML = breadthSection(latest, prevEntry);
+    document.getElementById("sector-temp-changes").innerHTML = sectorTempChanges(latest.sectors || {}, prevEntry && prevEntry.data.sectors);
+    renderInlineHistoryCharts(history);
 
     window.watchPrevious = prevEntry;
     window.watchHistoryLoaded = true;

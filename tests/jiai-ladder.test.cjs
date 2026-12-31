@@ -91,3 +91,22 @@ test('weekly stage-3 block shows checks and degrades on old data', () => {
   assert.match(html, /30週線に接近/);
   assert.match(html, /点灯/);
 });
+
+test('gate 1 follows the numeric stress ladder when it exists for that day', () => {
+  const d = base(); // VIX・HYG/IEFの10日変化だけならクリア
+  d.stress_summary = { state: 'ng', recovered: ['a', 'b', 'c', 'd', 'e', 'f'], break: ['x', 'y'], judged: 15 };
+  const g = L.evaluateGates(d, null)[0];
+  assert.equal(g.status, 'ng');
+  assert.match(g.value, /回復 6\/15指標 \/ 悪化線の外 2/);
+  d.stress_summary = { date: 'a', state: 'ng', recovered: 7, break: 0, judged: 15 };
+  assert.equal(L.evaluateGates(d, null)[0].status, 'partial');
+  d.stress_summary = { state: 'partial', recovered: 8, break: 0, judged: 15 };
+  assert.equal(L.evaluateGates(d, null)[0].status, 'ok');
+});
+
+test('zero open/high/low is a data gap, so the axis does not drop to zero', () => {
+  const n = 8, a = (v) => Array(n).fill(v), z = (v) => [...Array(n - 1).fill(v), 0];
+  const html = L.priceChart({ dates: a('2026-12-30'), o: z(90), h: z(91), l: z(89), c: a(90) }, {});
+  assert.doesNotMatch(html, />0</);
+  assert.doesNotMatch(html, />4[0-9]</);
+});

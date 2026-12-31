@@ -1,20 +1,26 @@
 # ai-bubble-watch
 
-- `index.html` — 静的ダッシュボード
-- `pipeline/` — ポートフォリオ・ウォッチリスト銘柄の日次テクニカル指標を計算し
-  Google Sheetsへ書き込むバッチ(GitHub Actionsで日次実行)。セットアップと
-  仕様は [docs/PIPELINE.md](docs/PIPELINE.md) を参照。
 - `backtest/` — VCPブレイクアウト戦略(O'Neil/Minervini式)を過去データで
   検証するバックテストエンジン(手元/CIで都度実行する研究用ツール)。
   仕様は [docs/BACKTEST.md](docs/BACKTEST.md) を参照。
-- `technical-practice/` — 「地合い」(市場全体の状態)判定とFFTYトレンド
-  テンプレートスクリーニングを日次実行するツール(GitHub Actionsで日次実行)。
+- `technical-practice/` — 「地合い」(市場全体の状態)・機会・ポートフォリオ・週間の
+  各ウォッチのデータを作るツール(GitHub Actionsで日次実行)。
   詳細は [technical-practice/README.md](technical-practice/README.md) を参照。
   `notebooks/market_climate_explorer.ipynb` はGoogle Colab上でロジックを
   対話的に確認・調整するためのノートブック。
 - `docs/index.html` — 「地合いウォッチ」静的ダッシュボード(GitHub Pages想定)。
   `docs/data/history/*.json` (毎日のGitHub Actions実行でコミットされる)を
   読んで表示する。閲覧には[GitHub Pagesの有効化](technical-practice/README.md#github-pagesダッシュボードを有効にする)が必要(手動の一回設定)。
+
+### 信用（クレジット）の判定は1か所
+
+毎日の信用の判定は `technical-practice/stress_ladder.py`（画面の「1段目の中身」）だけで行う。「今日の読み」②と回復ラダー1段目はその結果を読む。
+次の2つは用途が違うので別に残している。
+
+- 週次の警戒ランプ④：景気が悪い側かどうか（ハイイールド債の上乗せ金利と5年平均）
+- 機会ウォッチの局面：検証済みの買い条件の区分（HYG÷IEFと200日線）
+
+### データと仕様
 
 - `docs/data/per_watch.json` — 「ポートフォリオウォッチ」のデータ。株価に連動する部分は
   `technical-practice/per_watch.py` が毎営業日更新する。EPSはコア基準で揃える。
