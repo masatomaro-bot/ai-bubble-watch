@@ -91,3 +91,38 @@
 .wk-card-head{display:flex;align-items:center;gap:var(--s3);margin-bottom:var(--s3);flex-wrap:wrap;}
 .wk-rank{font-size:11px;font-weight:700;color:var(--pri);border:1px solid var(--pri);border-radius:var(--r-full);padding:1px 8px;}
 .wk-guide{margin-top:var(--s3);}
+
+/* 今日の読み：一目で読むカード (2026-12-31 試作) */
+.reading-order .ro-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13.5px;font-weight:700;color:#57564f;}
+.reading-order .ro-head small{font-weight:400;color:var(--muted);font-size:12px;}
+.ro-headline{font-size:22px;font-weight:800;line-height:1.45;margin:6px 0 14px;}
+.ro-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;}
+.ro-card{display:block;color:inherit;text-decoration:none;border:1px solid var(--div);border-top:4px solid var(--c);border-radius:var(--r-md);padding:12px 14px;background:var(--surf);min-width:0;}
+.ro-card{grid-column:span 2;}.ro-card.wide{grid-column:1/-1;}.ro-card.half,.ro-watch{grid-column:span 3;}
+.ro-card.ok{--c:var(--ok)}.ro-card.warn{--c:var(--warn)}.ro-card.err{--c:var(--err)}.ro-card.muted{--c:var(--faint)}
+.ro-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;}
+.ro-name{font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap;}
+.ro-kv{text-align:right;font-size:12px;}.ro-kv small{color:var(--muted);margin-right:6px;}.ro-kv b{font:700 15px var(--mono);white-space:nowrap;}
+.ro-big{font-size:18px;font-weight:800;color:var(--c);margin:2px 0 6px;}
+.ro-card p{font-size:13px;line-height:1.75;margin-top:8px;}
+.rg{padding:18px 0 20px;position:relative;margin:0 4px;}
+.rg-bar{position:relative;height:10px;}
+.rg-zone{position:absolute;top:0;bottom:0;}.rg-zone.err{background:var(--err-h)}.rg-zone.warn{background:var(--warn-h)}.rg-zone.ok{background:var(--ok-h)}
+.rg-dot{position:absolute;top:50%;width:14px;height:14px;border-radius:50%;background:var(--c);border:2px solid #fff;box-shadow:0 0 0 1px var(--c);transform:translate(-50%,-50%);}
+.rg-now{position:absolute;top:0;font-size:11px;font-weight:700;color:var(--c);transform:translateX(-50%);}
+.rg-marks{position:relative;height:0;}
+.rg-tick{position:absolute;top:-12px;height:14px;border-left:1.5px solid var(--muted);}
+.rg-mark{position:absolute;top:4px;font-size:11px;color:var(--muted);transform:translateX(-50%);white-space:nowrap;}
+.rg-mark[style="left:0%"]{transform:none}.rg-mark[style="left:100%"]{transform:translateX(-100%)}
+.rq{display:flex;align-items:center;gap:6px;margin:14px 0 12px;font-size:12px;color:var(--muted);}
+.rq span{flex:1;text-align:center;padding:6px 0;border-radius:6px;background:var(--off);}.rq i{font-style:normal;color:var(--faint);}
+.rq span.on{background:var(--c);color:#fff;font-weight:700;}
+.rh{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px;}
+.rh-item{background:var(--off);border-radius:var(--r-md);padding:10px 12px;min-width:0;}
+.rh-top{display:flex;justify-content:space-between;font:700 14px var(--mono);}.rh-top span{font-weight:500;}
+.rh-svg{display:block;width:100%;height:auto;margin:6px 0;}
+.rh-big{font-size:13.5px;font-weight:800;}.rh-big.ok{color:var(--ok)}.rh-big.warn{color:var(--warn)}.rh-big.err{color:var(--err)}
+.rh-note{font-size:12px;line-height:1.7;margin-top:4px;}
+.ro-watch{background:var(--pri-h);border-radius:var(--r-md);padding:10px 14px;font-size:13px;line-height:1.7;}
+.ro-watch ul{margin:2px 0 0 18px;}
+@media(max-width:900px){.ro-grid,.rh{grid-template-columns:minmax(0,1fr)}.ro-grid>*,.ro-card.wide,.ro-card.half,.ro-watch{grid-column:1/-1}.ro-headline{font-size:19px}}
