@@ -39,6 +39,7 @@ import pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__))
 DOCS_DATA = os.path.join(HERE, "..", "docs", "data")
 OUT_PATH = os.path.join(DOCS_DATA, "stress_ladder.json")
+SEED_PATH = os.path.join(os.path.dirname(OUT_PATH), "stress_history_seed.json")  # 2026-12-11〜30の判定(git履歴から起こした固定値)
 
 LOOKBACK_LOW = 60     # 悪化線の計算期間(営業日)
 REC_MA = 50           # 回復線(移動平均の日数)
@@ -104,12 +105,25 @@ def diff(a, b, unit):
     return _r(100 * (b / a - 1), 2)
 
 
-def is_near(status, dist_to_bad, change_10d, direction) -> bool:
-    """接近＝悪化線までの距離が、直近10日の変化幅より小さい(1回の10日分の動きで届く)。
+def typical_move(s: pd.Series, unit: str, window: int = LOOKBACK_LOW):
+    """ふだんの1日の動き(直近60営業日の1日の変化の絶対値の平均)。単位は diff と同じ。"""
+    prev = s.shift(1)
+    d = (s - prev) * 100 if unit == "pct" else (s - prev) if unit == "level" else 100 * (s / prev - 1)
+    d = d.abs().dropna().tail(window)
+    return _r(d.mean(), 3) if len(d) else None
+
+
+def is_near(status, dist_to_bad, change_10d, direction, day_move=None) -> bool:
+    """接近＝次のどちらか。
+    ・悪化線までの距離が、直近10日の変化幅より小さい(1回の10日分の動きで届く)
+    ・悪化線までの距離が、ふだんの1日の動きより小さい(明日にも届く。2026-12-31 追加。
+      10日の変化がほぼ0だと、線の目の前でも「接近」と出なかったため)
     自前の閾値は置かず、その指標自身の最近の動きの大きさで測る。"""
-    if direction == "info" or status in ("break", "na") or dist_to_bad is None or not change_10d:
+    if direction == "info" or status in ("break", "na") or dist_to_bad is None:
         return False
-    return abs(dist_to_bad) <= abs(change_10d)
+    if change_10d and abs(dist_to_bad) <= abs(change_10d):
+        return True
+    return bool(day_move) and abs(dist_to_bad) <= abs(day_move)
 
 
 def lines_series(s: pd.Series, direction: str, fixed_bad: float | None = None):
@@ -210,9 +224,11 @@ def evaluate(spec: dict, s: pd.Series | None, ohlc: pd.DataFrame | None = None, 
         days_in_state += 1
     dist_bad = diff(last, bad.iloc[-1], spec["unit"])
     ch10 = diff(float(s.iloc[i10]), last, spec["unit"])
+    day_move = typical_move(s, spec["unit"])
     return {
         **base,
-        "near": is_near(st.iloc[-1], dist_bad, ch10, spec["dir"]),
+        "near": is_near(st.iloc[-1], dist_bad, ch10, spec["dir"], day_move),
+        "day_move": day_move,
         "as_of": s.index[-1].strftime("%Y-%m-%d"),
         "value": _r(last, 4),
         "bad_line": _r(bad.iloc[-1], 4),
@@ -320,6 +336,24 @@ def summarize(items: dict) -> dict:
     watch = "毎朝" if (n_brk or near) else "週1回"
     return {"state": state, "recovered": by("recovered"), "break": by("break"), "between": by("between"),
             "near": near, "watch": watch, "judged": len(judged), "groups": groups}
+
+
+def update_history(prev: dict | None, curr: dict, seed: list | None = None, keep: int = 90) -> list:
+    """1段目の判定(件数だけ)を日付ごとに積む。回復ラダーの1段目と、段数の推移が読む。(2026-12-31 追加)"""
+    rows = {r["date"]: r for r in (seed or []) + ((prev or {}).get("history") or []) if r.get("date")}
+    s = curr.get("summary") or {}
+    if curr.get("date") and s.get("state") not in (None, "na"):
+        rows[curr["date"]] = {"date": curr["date"], "state": s["state"], "recovered": len(s["recovered"]),
+                              "break": len(s["break"]), "judged": s["judged"]}
+    return [rows[k] for k in sorted(rows)][-keep:]
+
+
+def load_seed(path: str = SEED_PATH) -> list:
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:  # noqa: BLE001
+        return []
 
 
 def slim(d: dict | None) -> dict | None:
@@ -434,6 +468,7 @@ def main() -> int:
         prev_base = prev
     result["changes"] = compute_changes(prev_base, result)
     result["changes_base"] = slim(prev_base)
+    result["history"] = update_history(prev, result, load_seed())
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
     with open(args.out, "w", encoding="utf-8") as f:
         json.dump(result, f, ensure_ascii=False, separators=(",", ":"), allow_nan=False)

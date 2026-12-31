@@ -58,6 +58,24 @@ def test_is_near_uses_own_10d_move():
     assert sl.is_near("break", 0.1, 5, "up_good") is False        # 割れは接近ではない
     assert sl.is_near("na", 1, 5, "info") is False
 
+def test_is_near_when_line_is_within_a_normal_day():
+    # 2026-12-30のHYG：悪化線まで0.17%、10日の変化0.01%。ふだんの1日の動きより近ければ接近
+    assert sl.is_near("between", -0.17, 0.01, "up_good", 0.25) is True
+    assert sl.is_near("between", -0.17, 0.01, "up_good", 0.1) is False
+    assert sl.is_near("between", -0.17, 0, "up_good", 0.25) is True
+    assert sl.is_near("break", -0.17, 0.01, "up_good", 0.25) is False
+
+
+def test_history_accumulates_by_date():
+    seed = [{"date": "2026-12-29", "state": "ng", "recovered": 7, "break": 2, "judged": 15}]
+    summ = {"state": "ng", "recovered": ["a"], "break": [], "judged": 3}
+    h = sl.update_history(None, {"date": "2026-12-30", "summary": summ}, seed)
+    assert [r["date"] for r in h] == ["2026-12-29", "2026-12-30"] and h[-1]["recovered"] == 1
+    again = sl.update_history({"history": h}, {"date": "2026-12-30", "summary": {**summ, "recovered": ["a", "b"]}}, seed)
+    assert len(again) == 2 and again[-1]["recovered"] == 2
+    assert sl.update_history({"history": h}, {"date": "2026-12-31", "summary": {"state": "na"}}) == h
+
+
 def test_changes_and_watch():
     base = {"date": "2026-12-10", "items": {"a": {"status": "between", "near": False}, "b": {"status": "between", "near": True}, "c": {"status": "break", "near": False}}, "summary": {"watch": "毎朝"}}
     curr = {"date": "2026-12-11", "items": {"a": {"status": "break"}, "b": {"status": "recovered", "near": False}, "c": {"status": "break"}}, "summary": {"watch": "毎朝"}}

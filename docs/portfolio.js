@@ -247,7 +247,7 @@
       </div>
       ${mapSection(hs)}
       <div class="card"><div class="card-title">一覧：今のPERと過去の範囲</div>${table(hs)}
-        <div class="sub" style="margin-top:var(--s3)">${esc(d.method)} 株価換算は直近期のEPSに過去の倍率を掛けたもの。</div></div>
+        <div class="sub" style="margin-top:var(--s3)">${esc(d.method)} 株価換算は直近期のEPSに過去の倍率を掛けたもの。「位置」は自分の過去5年との比較（0%＝最も安い）。機会ウォッチの「レッテルPERの位置」は同業との比較なので、値は一致しない。</div></div>
       <div class="card"><div class="card-title">来年度の予想EPSで見た株価の枠</div>
         <div class="sub">${esc(d.frame_method || '')} 色の帯＝過去5年のPERの最低・下位10%・中央・上位10%・最高を、来年度の予想EPSで株価に直したもの。</div></div>
       <div class="pf-grid">${hs.map(frameCard).join('')}</div>

@@ -16,7 +16,7 @@
   };
   const QUAD = { '主導': 'ok', '改善': 'ok', '鈍化': 'warn', '遅行': 'err' };
 
-  // ---- 一目で読むカード (2026-12-31 試作) ----
+  // ---- 一目で読むカード (2026-12-31) ----
   // 1枚＝「大きい結論 → 数字1つ → 線までの距離の図 → 文章」。文章はデータから決まった規則で組み立てる(AIは使わない)。
   // 信用の判定は stress_ladder.json の1か所に揃える。
   const CLS_RANK = { ok: 0, muted: 0, warn: 1, err: 2 };
@@ -58,7 +58,7 @@
     const p = w > 0 ? (h.value - h.bad_line) / w : null;
     const state = h.status === 'break' ? 'err' : h.status === 'recovered' ? 'ok' : 'warn';
     const close = h.status === 'between' && p != null && p < 0.25;
-    const big = state === 'err' ? '悪化線を割った' : state === 'ok' ? '落ち着いた' : close ? '悪化線のすぐ手前' : '回復の途中';
+    const big = state === 'err' ? '悪化線を割った' : state === 'ok' ? '落ち着いた' : close ? '悪化線のすぐ手前' : h.near ? '悪化線に接近' : '回復の途中';
     const oas = it.hy_oas, y = it.us10y, liq = it.liquidation;
     const a = (st.summary && st.summary.groups && st.summary.groups.A) || {};
     let text = `信用の${a.total ?? '-'}指標のうち回復は${a.recovered ?? '-'}つ。ハイイールド債ETF（HYG）は${num(h.value)}ドル。${h.status === 'break' ? `悪化線${num(h.bad_line)}ドルを割っています。` : `悪化線${num(h.bad_line)}ドルまで${Math.abs(h.dist_to_bad).toFixed(2)}%です。`}`;
@@ -141,7 +141,7 @@
   function headline(c, k) {
     if (!c || !k) return '';
     const a = { ok: '株は上向き', warn: '株はまだ立ち直っていない', err: '株は調整の中', muted: '株の判定は不明' }[c.cls];
-    const b = { ok: '信用は落ち着いている', warn: k.big === '悪化線のすぐ手前' ? '信用は悪化線のすぐ手前' : '信用は回復の途中', err: '信用は悪化線を割った' }[k.cls];
+    const b = { ok: '信用は落ち着いている', warn: `信用は${k.big}`, err: '信用は悪化線を割った' }[k.cls];
     const join = CLS_RANK[c.cls] >= 1 && CLS_RANK[k.cls] >= 1 ? '。' : (CLS_RANK[c.cls] >= 1) !== (CLS_RANK[k.cls] >= 1) ? (c.cls === 'ok' ? 'だが、' : 'が、') : '。';
     return `${a}${join}${b}。`;
   }
@@ -168,6 +168,8 @@
   async function mount() {
     const el = document.getElementById('reading-order');
     if (!el) return;
+    // ?card を付けて開くと「今日の読み」だけを出す(毎朝の配信で、画面と同じ図を画像にするため)
+    if (new URLSearchParams(root.location.search).has('card')) root.document.body.classList.add('card-only');
     const [l, st, p, lg, dv] = await Promise.all([getJSON('data/history/latest.json'), getJSON('data/stress_ladder.json'), getJSON('data/per_watch.json'), getJSON('data/concern_ledger.json'), getJSON('data/divergence.json')]);
     el.innerHTML = render([climateCard(l), creditCard(st), sectorCard(l), holdingsCard(p, lg), ledgerCard(lg, dv)], { date: l && l.date });
   }

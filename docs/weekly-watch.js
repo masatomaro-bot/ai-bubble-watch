@@ -37,6 +37,7 @@ function lampStrip(d) {
     <div class="wk-strip-head"><div class="card-title" style="margin:0">週次の警戒ランプ(景気悪化への移行サイン)</div>
       <span class="sub">${esc(d.week)}の週 ／ 点灯 ${lit}/4 ／ <a href="#weekly" data-goto-weekly>週間ウォッチで詳しく見る →</a></span></div>
     <div class="wk-strip-row">${LAMP_DEF.map(([k, name]) => `<div class="wk-strip-item" title="${esc((L[k] || {}).detail || '')}">${lampChip(L[k])}<span>${esc(name)}</span></div>`).join('')}</div>
+    <div class="sub" style="margin-top:var(--s2)">ここの④は「景気が悪い側か」を週1回、5年平均と比べて見るもの。毎日の信用は下の「1段目の中身」で読む。</div>
     ${d.summary ? `<div class="macro-read" style="margin-top:var(--s2)">今週の一文：${esc(d.summary.text)}</div>` : ''}
   </div>`;
 }

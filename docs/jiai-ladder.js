@@ -15,7 +15,7 @@ const LOOKBACK = 5; // 「改善中」を判定する比較対象(営業日前)
 // トレンド確認→リーダーが動く→主役が戻る→参加が広がる」の順に進みやすい。
 // 順序は典型であって保証ではない。50%などの水準は自前の仮置き(要校正)。
 const GATES = [
-  { id: 'stress', label: '外側のストレスが落ち着く', target: 'VIXが10日前より低く、かつ直近10日平均以下 / HYG/IEF(信用)が10日前より高い' },
+  { id: 'stress', label: '外側のストレスが落ち着く', target: 'すぐ下の数値版で、回復した指標が半分以上、かつ悪化線の外がゼロ' },
   { id: 'lows', label: '新安値の縮小が止まる', target: '新高値 ≥ 新安値(未達でも新安値が5日前より減っていれば一部)' },
   { id: 'index50', label: '指数が50日線を取り戻す', target: 'S&P500とNASDAQの終値が両方とも50日線の上' },
   { id: 'oneil', label: '上昇トレンドの確認', target: 'O\'Neil/IBD式で両指数が「上昇確認」' },
@@ -39,7 +39,15 @@ function evaluateGates(d, prior) {
   const vixLv = num(g.vix?.level);
   const vixAvg = num(g.vix?.avg_10d); // 古い履歴JSONには無い(null→従来判定)
   const credCh = num(g.credit_hyg_ief?.change_10d_pct);
-  {
+  const ss = d.stress_summary; // 1段目の数値版(stress_ladder.json)の同じ日の判定。信用の判定はここに一本化(2026-12-31)
+  if (ss && ss.state && ss.state !== 'na') {
+    const n = (v) => (Array.isArray(v) ? v.length : v);
+    // 1つでも回復があり悪化線の外がない=一部、すべての条件を満たす=クリア
+    const rec = n(ss.recovered), brk = n(ss.break);
+    const status = ss.state === 'ok' || ss.state === 'partial' ? 'ok' : brk === 0 && rec > 0 ? 'partial' : 'ng';
+    out.push({ ...GATES[0], status, value: `回復 ${rec}/${ss.judged}指標 / 悪化線の外 ${brk}` });
+  } else {
+    // 数値版がない古い日付だけ、VIXとHYG/IEFの10日変化で代用する
     // 10日前との1点比較だけだと、10日前が急騰日なら再上昇中でも「低下」になる。
     // 直近10日平均を上回っている間は落ち着いたと見なさない。
     const okVix = vixCh !== null && vixCh <= 0 && (vixAvg === null || vixLv === null || vixLv <= vixAvg);
@@ -153,7 +161,7 @@ function ladderHistory(history) {
     return `<div class="ladder-hbar" title="${esc(c.date)}: ${c.ok}/${c.total}段クリア(一部${c.partial})"><span style="height:${h}px;background:${color}"></span></div>`;
   }).join('');
   return `<div class="ladder-hist">
-    <div class="sub" style="margin-bottom:4px">クリア段数の推移(直近${counts.length}営業日)</div>
+    <div class="sub" style="margin-bottom:4px">クリア段数の推移(直近${counts.length}営業日。1段目は2026-12-11から数値版、それより前はVIXとHYG/IEFの10日変化で代用)</div>
     <div class="ladder-hbars">${bars}</div>
     <div class="mini-trend-caption"><span>${esc(counts[0].date)}</span><span>${esc(counts[counts.length - 1].date)}</span></div>
   </div>`;
@@ -194,7 +202,7 @@ function stageStairs(stage, sub) {
   return `<svg class="stage-svg" viewBox="0 0 480 190" role="img" aria-label="ステージの現在地">
     ${seg(p1a, p1b, 1)}${seg(p1b, p2b, 2)}${seg(p2b, p3b, 3)}${seg(p3b, p4b, 4)}
     ${label(50, 1, 'Stage 1 底固め')}${label(165, 2, 'Stage 2 上昇')}${label(300, 3, 'Stage 3 天井圏')}${label(430, 4, 'Stage 4 下落')}
-    ${marker ? `<circle cx="${marker[0]}" cy="${marker[1]}" r="10" fill="var(--pri)" stroke="var(--surf)" stroke-width="3"/><text x="${marker[0] > 380 ? marker[0] - 16 : marker[0] + 16}" y="${marker[1] + 5}" text-anchor="${marker[0] > 380 ? 'end' : 'start'}" font-size="13" font-weight="800" fill="var(--pri)">いまここ</text>` : ''}
+    ${marker ? `<circle cx="${marker[0]}" cy="${marker[1]}" r="10" fill="var(--pri)" stroke="var(--surf)" stroke-width="3"/><text x="${stage === 1 || stage === 3 ? marker[0] : marker[0] > 380 ? marker[0] - 16 : marker[0] + 16}" y="${stage === 1 || stage === 3 ? marker[1] - 16 : marker[1] + 5}" text-anchor="${stage === 1 || stage === 3 ? 'middle' : marker[0] > 380 ? 'end' : 'start'}" font-size="13" font-weight="800" fill="var(--pri)">いまここ</text>` : ''}
   </svg>`;
 }
 
@@ -205,6 +213,11 @@ function priceChart(ch, opts) {
   const lines = o.lines || [];
   const refs = (o.refs || []).filter((r) => r && r.value !== null && r.value !== undefined && Number.isFinite(Number(r.value)));
   const candle = Array.isArray(ch?.o) && Array.isArray(ch?.h);
+  // 値段の0は欠損(データ元の取りこぼし)。軸が0まで伸びないように落とす
+  if (candle && !o.zeroBase) {
+    const z = (a) => a.map((v) => (v === 0 ? null : v));
+    ch = { ...ch, o: z(ch.o), h: z(ch.h), l: z(ch.l), c: z(ch.c) };
+  }
   const main = candle ? ch.c : (ch?.values || null);
   if (!ch || !Array.isArray(main) || main.length < 5) return `<div class="sub">${esc(o.empty || 'チャートは次回の日次更新から表示されます。')}</div>`;
   const n = main.length, W = o.width || 640, H = o.height || 230, padL = 4, padR = 54, padT = 10, padB = 18;

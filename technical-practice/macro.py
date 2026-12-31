@@ -215,7 +215,10 @@ def build_oil(download) -> dict | None:
         if df is None or df.empty:
             out[key] = None
             continue
-        df = df.dropna(subset=["Close"])
+        df = df.dropna(subset=["Close"]).copy()
+        # Yahooは直近日の始値・高値・安値を0で返すことがある(2026-12-30のBZ=F)。0は「欠損」として扱う
+        ohl = [c for c in ("Open", "High", "Low") if c in df]
+        df[ohl] = df[ohl].where(df[ohl] > 0)
         close = df["Close"]
         sma50, sma200 = close.rolling(50).mean(), close.rolling(200).mean()
         tail = df.tail(CHART_DAYS)
